@@ -121,7 +121,21 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+    var pendentes = db.Database.GetPendingMigrations().ToList();
+
+    Console.WriteLine("========== BOOKSHELF MIGRATIONS ==========");
+    Console.WriteLine($"Migrations pendentes: {pendentes.Count}");
+
+    foreach (var migration in pendentes)
+    {
+        Console.WriteLine($"Pendente: {migration}");
+    }
+
     db.Database.Migrate();
+
+    Console.WriteLine("Migrations aplicadas com sucesso!");
+    Console.WriteLine("==========================================");
 }
 
 // Configuração do pipeline HTTP
