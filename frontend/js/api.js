@@ -2,7 +2,7 @@
    BOOKSHELF - API CLIENT
 ======================================== */
 
-const API_BASE_URL = 'http://localhost:5069/api';
+const API_BASE_URL = 'https://bookshelf-api-028u.onrender.com/api';
 
 const Api = {
 
@@ -54,6 +54,7 @@ const Api = {
                     localStorage.removeItem('bookshelf-user');
 
                     const path = window.location.pathname;
+
                     if (path.includes('/pages/')) {
                         window.location.href = '../index.html';
                     } else {
