@@ -22,7 +22,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<TokenService>();
 
-// Open Library API (pesquisa de capas e metadados)
+// Open Library API
 builder.Services.AddHttpClient<OpenLibraryService>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(12);
@@ -60,7 +60,7 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-// CORS: permite a comunicação com o frontend local
+// CORS: permite frontend local e produção
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("BookShelfFrontend", policy =>
@@ -70,14 +70,15 @@ builder.Services.AddCors(options =>
                 "http://localhost:5500",
                 "http://127.0.0.1:5500",
                 "http://localhost:8000",
-                "http://127.0.0.1:8000"
+                "http://127.0.0.1:8000",
+                "https://projeto-bookshelfv1.vercel.app"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
 });
 
-// Rate Limiting: proteção contra excesso de tentativas de login
+// Rate Limiting
 builder.Services.AddRateLimiter(options =>
 {
     options.AddPolicy("login", context =>
