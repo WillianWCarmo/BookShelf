@@ -1,0 +1,69 @@
+## 12. Comandos para iniciar o projeto
+
+Ao finalizar a implementação, informe os comandos corretos para iniciar o BookShelf no meu ambiente Windows usando Git Bash.
+
+A estrutura do projeto é:
+
+```text
+BookShelf/
+├── backend/
+│   └── BookShelf.Api/
+└── frontend/
+    ├── index.html
+    ├── pages/
+    ├── css/
+    └── js/
+```
+
+### Iniciar o backend
+
+No primeiro terminal Git Bash:
+
+```bash
+cd ~/OneDrive/Área\ de\ Trabalho/BookShelf/backend
+dotnet run --project BookShelf.Api
+```
+
+A API deve iniciar em:
+
+```text
+http://localhost:5069
+```
+
+### Iniciar o frontend
+
+No segundo terminal Git Bash:
+
+```bash
+cd ~/OneDrive/Área\ de\ Trabalho/BookShelf/frontend
+py -m http.server 5500
+```
+
+Acessar no navegador:
+
+```text
+http://127.0.0.1:5500
+```
+
+### Banco de dados
+
+Verifique se o PostgreSQL está iniciado e se o banco `bookshelf_db` está disponível.
+
+A conexão deve utilizar os .NET User Secrets já configurados:
+
+```text
+ConnectionStrings:DefaultConnection
+Jwt:Key
+```
+
+Não coloque senhas diretamente nos comandos ou arquivos do projeto.
+
+Se forem necessárias migrations, informe os comandos adequados 
+para aplicá-las antes de iniciar a API.
+
+### Resultado esperado
+
+O backend deve permanecer rodando no primeiro terminal e o frontend no segundo.
+
+O frontend deve conseguir consumir a API local na porta 5069, 
+respeitando a configuração de CORS existente.

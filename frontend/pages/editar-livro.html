@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar livro | BookShelf</title>
+
+    <link rel="stylesheet" href="../css/themes.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/editar-livro.css">
+
+    <script src="../js/theme.js" defer></script>
+    <script src="../js/api.js" defer></script>
+    <script src="../js/auth.js" defer></script>
+    <script src="../js/editar-livro.js" defer></script>
+</head>
+<body class="edit-book-page">
+
+    <header class="edit-book-header">
+        <a href="biblioteca.html" class="logo">
+            <span class="logo-icon">B</span>
+            <span>BookShelf</span>
+        </a>
+
+        <button class="theme-toggle" id="themeToggle" type="button">
+            🌙
+        </button>
+    </header>
+
+    <main class="edit-book-container">
+
+        <a href="biblioteca.html" class="back-link">
+            ← Voltar para biblioteca
+        </a>
+
+        <section class="edit-book-card">
+
+            <div class="edit-heading">
+                <span class="edit-icon">✏️</span>
+                <h1>Editar livro</h1>
+                <p>Atualize as informações da sua obra.</p>
+            </div>
+
+            <div id="editError" class="form-message error-message" role="alert"></div>
+            <div id="editSuccess" class="form-message success-message" role="status"></div>
+
+            <div id="loadingBook" class="loading-message">
+                Carregando informações do livro...
+            </div>
+
+            <form id="editBookForm" hidden>
+
+                <div class="form-group">
+                    <label for="title">Título *</label>
+                    <input type="text" id="title" maxlength="200" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="author">Autor *</label>
+                    <input type="text" id="author" maxlength="150" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="genre">Gênero</label>
+                        <input type="text" id="genre" maxlength="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">Status de leitura</label>
+                        <select id="status">
+                            <option value="Quero ler">Quero ler</option>
+                            <option value="Lendo">Lendo</option>
+                            <option value="Concluído">Concluído</option>
+                            <option value="Pausado">Pausado</option>
+                            <option value="Abandonado">Abandonado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="coverUrl">URL da capa</label>
+                    <div class="cover-preview-wrap" id="coverPreviewWrap" hidden>
+                        <img id="coverPreview" alt="Capa atual" class="cover-preview">
+                    </div>
+                    <input type="url" id="coverUrl" maxlength="500"
+                           placeholder="https://exemplo.com/capa.jpg">
+                    <small class="field-hint">Mantenha a capa atual ou pesquise outra abaixo.</small>
+                </div>
+
+                <div class="catalog-search catalog-search--compact">
+                    <label for="catalogQuery">Buscar outra capa / edição</label>
+                    <input type="search" id="catalogQuery"
+                           placeholder="Título, autor ou ISBN..."
+                           autocomplete="off" maxlength="200">
+                    <div id="catalogStatus" class="catalog-status" hidden></div>
+                    <div id="catalogResults" class="catalog-results" hidden></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Descrição</label>
+                    <textarea id="description" maxlength="1000" rows="4"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="totalPages">Total de páginas</label>
+                        <input type="number" id="totalPages" min="1" max="100000" placeholder="Ex.: 320">
+                    </div>
+                    <div class="form-group">
+                        <label for="currentPage">Página atual</label>
+                        <input type="number" id="currentPage" min="0" max="100000" placeholder="Ex.: 120">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="rating">Nota rápida do livro</label>
+                    <select id="rating">
+                        <option value="">Ainda não avaliado</option>
+                        <option value="1">1 estrela</option>
+                        <option value="2">2 estrelas</option>
+                        <option value="3">3 estrelas</option>
+                        <option value="4">4 estrelas</option>
+                        <option value="5">5 estrelas</option>
+                    </select>
+                    <small class="field-hint">Nota simples do livro (independente da resenha abaixo).</small>
+                </div>
+
+                <div class="edit-actions">
+                    <button type="button" id="deleteBookButton"
+                            class="delete-button">
+                        Excluir livro
+                    </button>
+
+                    <div class="edit-actions-right">
+                        <a href="biblioteca.html" class="cancel-button">
+                            Cancelar
+                        </a>
+
+                        <button type="submit" id="saveChangesButton"
+                                class="primary-button">
+                            Salvar alterações
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+
+            <!-- Seção de avaliação e resenha -->
+            <section id="reviewSection" class="review-section" hidden>
+                <div class="review-heading">
+                    <h2>Minha avaliação e resenha</h2>
+                    <p>Registre sua opinião detalhada sobre este livro.</p>
+                </div>
+
+                <div id="reviewError" class="form-message error-message" role="alert"></div>
+                <div id="reviewSuccess" class="form-message success-message" role="status"></div>
+
+                <div id="reviewLoading" class="loading-message">
+                    Carregando avaliação...
+                </div>
+
+                <div id="reviewFormWrap" hidden>
+                    <div class="form-group">
+                        <label>Nota da resenha *</label>
+                        <div class="star-rating" id="starRating" role="radiogroup" aria-label="Nota de 1 a 5 estrelas">
+                            <button type="button" class="star" data-value="1" aria-label="1 estrela">★</button>
+                            <button type="button" class="star" data-value="2" aria-label="2 estrelas">★</button>
+                            <button type="button" class="star" data-value="3" aria-label="3 estrelas">★</button>
+                            <button type="button" class="star" data-value="4" aria-label="4 estrelas">★</button>
+                            <button type="button" class="star" data-value="5" aria-label="5 estrelas">★</button>
+                        </div>
+                        <input type="hidden" id="reviewRating" value="">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reviewComment">Resenha</label>
+                        <textarea id="reviewComment" maxlength="1000" rows="5"
+                                  placeholder="Escreva sua resenha sobre o livro (opcional, até 1000 caracteres)"></textarea>
+                        <small class="field-hint"><span id="commentCount">0</span>/1000 caracteres</small>
+                    </div>
+
+                    <div class="review-actions">
+                        <button type="button" id="deleteReviewButton" class="delete-button" hidden>
+                            Excluir avaliação
+                        </button>
+                        <button type="button" id="saveReviewButton" class="primary-button">
+                            Salvar avaliação
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </section>
+    </main>
+
+</body>
+</html>

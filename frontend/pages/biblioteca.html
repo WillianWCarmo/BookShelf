@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Biblioteca | BookShelf</title>
+
+    <link rel="stylesheet" href="../css/themes.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/biblioteca.css">
+
+    <script src="../js/theme.js" defer></script>
+    <script src="../js/api.js" defer></script>
+    <script src="../js/auth.js" defer></script>
+    <script src="../js/biblioteca.js" defer></script>
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+
+        <a href="biblioteca.html" class="logo">
+            <span class="logo-icon">B</span>
+            <span>BookShelf</span>
+        </a>
+
+        <div class="sidebar-section">
+            <p class="sidebar-label">Biblioteca</p>
+
+            <a href="biblioteca.html" class="sidebar-link active" data-filter-status="">
+                <span class="sidebar-icon">▦</span>
+                Minha biblioteca
+            </a>
+
+            <a href="#" class="sidebar-link" data-filter-status="Quero ler">
+                <span class="sidebar-icon">♡</span>
+                Quero ler
+            </a>
+
+            <a href="#" class="sidebar-link" data-filter-status="Lendo">
+                <span class="sidebar-icon">◷</span>
+                Lendo
+            </a>
+
+            <a href="#" class="sidebar-link" data-filter-status="Concluído">
+                <span class="sidebar-icon">✓</span>
+                Concluídos
+            </a>
+        </div>
+
+        <div class="sidebar-section">
+            <p class="sidebar-label">Conta</p>
+
+            <a href="perfil.html" class="sidebar-link" id="profileLink">
+                <span class="sidebar-icon">◉</span>
+                Meu perfil
+            </a>
+
+            <a href="#" class="sidebar-link" id="logoutButton">
+                <span class="sidebar-icon">↪</span>
+                Sair da conta
+            </a>
+        </div>
+
+        <div class="sidebar-bottom">
+            <p class="sidebar-label">Preferências</p>
+
+            <button class="sidebar-link" id="themeToggle" type="button">
+                <span class="sidebar-icon">🌙</span>
+                Alterar tema
+            </button>
+        </div>
+
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="topbar-title">
+                <h1>Minha biblioteca</h1>
+                <p id="welcomeMessage">Bem-vindo ao seu espaço de leitura.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <div class="user-avatar" id="userAvatar">U</div>
+            </div>
+        </header>
+
+        <!-- ESTATÍSTICAS -->
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <div class="stat-card-header">
+                    <span>Total de livros</span>
+                    <span class="stat-icon">📚</span>
+                </div>
+                <strong class="stat-number" id="totalBooks">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-card-header">
+                    <span>Quero ler</span>
+                    <span class="stat-icon">♡</span>
+                </div>
+                <strong class="stat-number" id="wantToReadBooks">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-card-header">
+                    <span>Em andamento</span>
+                    <span class="stat-icon">📖</span>
+                </div>
+                <strong class="stat-number" id="readingBooks">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-card-header">
+                    <span>Concluídos</span>
+                    <span class="stat-icon">✓</span>
+                </div>
+                <strong class="stat-number" id="completedBooks">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-card-header">
+                    <span>Média de notas</span>
+                    <span class="stat-icon">★</span>
+                </div>
+                <strong class="stat-number" id="averageRating">–</strong>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-card-header">
+                    <span>Páginas lidas</span>
+                    <span class="stat-icon">☰</span>
+                </div>
+                <strong class="stat-number" id="pagesRead">0</strong>
+            </article>
+
+        </section>
+
+        <!-- CABEÇALHO DA BIBLIOTECA -->
+        <section>
+
+            <div class="library-header">
+                <h2>Seus livros</h2>
+
+                <button class="primary-button add-book-button" id="addBookButton">
+                    <span>＋</span>
+                    Adicionar livro
+                </button>
+            </div>
+
+            <!-- PESQUISA E FILTROS -->
+            <div class="library-filters">
+
+                <div class="search-box">
+                    <span class="search-icon">⌕</span>
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Pesquisar por título ou autor..."
+                    >
+                </div>
+
+                <select id="statusFilter">
+                    <option value="">Todos os status</option>
+                    <option value="Quero ler">Quero ler</option>
+                    <option value="Lendo">Lendo</option>
+                    <option value="Concluído">Concluído</option>
+                    <option value="Pausado">Pausado</option>
+                    <option value="Abandonado">Abandonado</option>
+                </select>
+
+                <select id="genreFilter">
+                    <option value="">Todos os gêneros</option>
+                </select>
+
+                <select id="sortFilter">
+                    <option value="createdAt">Mais recentes</option>
+                    <option value="title">Título</option>
+                    <option value="author">Autor</option>
+                    <option value="rating">Avaliação</option>
+                </select>
+
+            </div>
+
+            <!-- LISTA DE LIVROS -->
+            <div class="book-grid" id="bookGrid">
+
+                <div class="empty-state">
+                    <div class="empty-state-icon">📚</div>
+                    <h3>Carregando sua biblioteca...</h3>
+                    <p>Estamos buscando seus livros.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
