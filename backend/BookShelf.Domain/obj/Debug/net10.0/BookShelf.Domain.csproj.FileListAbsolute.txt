@@ -9,3 +9,4 @@ C:\Users\willianacer\OneDrive\Área de Trabalho\BookShelf\backend\BookShelf.Doma
 C:\Users\willianacer\OneDrive\Área de Trabalho\BookShelf\backend\BookShelf.Domain\obj\Debug\net10.0\refint\BookShelf.Domain.dll
 C:\Users\willianacer\OneDrive\Área de Trabalho\BookShelf\backend\BookShelf.Domain\obj\Debug\net10.0\BookShelf.Domain.pdb
 C:\Users\willianacer\OneDrive\Área de Trabalho\BookShelf\backend\BookShelf.Domain\obj\Debug\net10.0\ref\BookShelf.Domain.dll
+C:\Users\willianacer\OneDrive\Área de Trabalho\BookShelf\backend\BookShelf.Domain\obj\Debug\net10.0\BookShelf.Domain.sourcelink.json

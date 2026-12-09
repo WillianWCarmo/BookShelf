@@ -61,3 +61,4 @@ C:\Users\willianacer\OneDrive\Área de Trabalho\BookShelf\backend\BookShelf.Infr
 C:\Users\willianacer\OneDrive\Área de Trabalho\BookShelf\backend\BookShelf.Infrastructure\obj\Debug\net10.0\BookShelf.Infrastructure.pdb
 C:\Users\willianacer\OneDrive\Área de Trabalho\BookShelf\backend\BookShelf.Infrastructure\obj\Debug\net10.0\BookShelf.Infrastructure.genruntimeconfig.cache
 C:\Users\willianacer\OneDrive\Área de Trabalho\BookShelf\backend\BookShelf.Infrastructure\obj\Debug\net10.0\ref\BookShelf.Infrastructure.dll
+C:\Users\willianacer\OneDrive\Área de Trabalho\BookShelf\backend\BookShelf.Infrastructure\obj\Debug\net10.0\BookShelf.Infrastructure.sourcelink.json
