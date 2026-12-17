@@ -24,7 +24,7 @@ public class OpenLibraryService
         var url =
             $"https://openlibrary.org/search.json?q={encodedQuery}" +
             $"&limit={limit}" +
-            "&fields=key,title,author_name,first_publish_year,cover_i,isbn,cover_edition_key,publisher,language,number_of_pages_median";
+            "&fields=key,title,author_name,first_publish_year,cover_i,isbn,cover_edition_key,publisher,language,number_of_pages_median,subject";
 
         var response = await _httpClient.GetAsync(url, cancellationToken);
         response.EnsureSuccessStatusCode();
@@ -50,7 +50,8 @@ public class OpenLibraryService
                     coverUrl,
                     isbn,
                     publisher = book.Publisher?.FirstOrDefault(),
-                    pages = book.NumberOfPagesMedian
+                    pages = book.NumberOfPagesMedian,
+                    genre = InferGenre(book.Subject) ?? "Literatura geral"
                 };
             })
             .ToList();
@@ -61,6 +62,24 @@ public class OpenLibraryService
     /// Prioridade: cover_i (alta qualidade) → ISBN → cover_edition_key.
     /// Usa tamanho L (large) para melhor visualização nos cards.
     /// </summary>
+    private static string? InferGenre(List<string>? subjects)
+    {
+        if (subjects is null || subjects.Count == 0) return null;
+        var values = string.Join(" ", subjects.Take(8)).ToLowerInvariant();
+        if (values.Contains("fantasy") || values.Contains("fantasia")) return "Fantasia";
+        if (values.Contains("science fiction") || values.Contains("ficção científica")) return "Ficção científica";
+        if (values.Contains("romance")) return "Romance";
+        if (values.Contains("mystery") || values.Contains("detective")) return "Mistério";
+        if (values.Contains("horror") || values.Contains("terror")) return "Terror";
+        if (values.Contains("biography") || values.Contains("autobiography")) return "Biografia";
+        if (values.Contains("history") || values.Contains("história")) return "História";
+        if (values.Contains("psychology") || values.Contains("psicologia")) return "Psicologia";
+        if (values.Contains("self-help") || values.Contains("personal development")) return "Desenvolvimento pessoal";
+        if (values.Contains("poetry") || values.Contains("poesia")) return "Poesia";
+        if (values.Contains("children") || values.Contains("juvenile")) return "Infantil e juvenil";
+        return null;
+    }
+
     private static string? BuildCoverUrl(OpenLibraryBook book)
     {
         // 1. Cover ID (mais confiável e de melhor qualidade)
@@ -119,5 +138,8 @@ public class OpenLibraryService
 
         [JsonPropertyName("number_of_pages_median")]
         public int? NumberOfPagesMedian { get; set; }
+
+        [JsonPropertyName("subject")]
+        public List<string>? Subject { get; set; }
     }
 }

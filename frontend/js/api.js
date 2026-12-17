@@ -2,7 +2,9 @@
    BOOKSHELF - API CLIENT
 ======================================== */
 
-const API_BASE_URL = 'https://bookshelf-api-028u.onrender.com/api';
+const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? 'http://localhost:5069/api'
+    : 'https://bookshelf-api-028u.onrender.com/api';
 
 const Api = {
 

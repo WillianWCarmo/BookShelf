@@ -10,7 +10,7 @@ using System.Net.Http.Json;
 namespace BookShelf.Tests;
 
 /// <summary>
-/// Sobe a API completa com PostgreSQL trocado por EF InMemory e JWT de teste.
+/// Sobe a API completa com JWT de teste e banco EF InMemory isolado por instância da factory.
 /// </summary>
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
@@ -18,7 +18,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment("Testing");
 
         builder.ConfigureAppConfiguration((_, config) =>
         {
@@ -30,6 +30,8 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             });
         });
 
+        // Substitui o nome do banco InMemory por um único por instância,
+        // evitando compartilhamento de dados entre classes de teste.
         builder.ConfigureServices(services =>
         {
             services.RemoveAll(typeof(DbContextOptions<ApplicationDbContext>));

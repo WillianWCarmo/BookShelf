@@ -17,6 +17,10 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Review> Reviews => Set<Review>();
 
+    public DbSet<ReadingActivity> ReadingActivities => Set<ReadingActivity>();
+
+    public DbSet<ReadingGoal> ReadingGoals => Set<ReadingGoal>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -62,10 +66,29 @@ public class ApplicationDbContext : DbContext
                 .IsRequired()
                 .HasMaxLength(50);
 
+            entity.Property(b => b.Price).HasPrecision(10, 2);
+
             entity.HasOne(b => b.User)
                 .WithMany(u => u.Books)
                 .HasForeignKey(b => b.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Registro de leitura diária
+        modelBuilder.Entity<ReadingActivity>(entity =>
+        {
+            entity.HasKey(a => a.Id);
+            entity.HasIndex(a => new { a.UserId, a.ActivityDate }).IsUnique();
+            entity.Property(a => a.ActivityDate).HasColumnType("date");
+            entity.HasOne(a => a.User).WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(a => a.Book).WithMany().HasForeignKey(a => a.BookId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<ReadingGoal>(entity =>
+        {
+            entity.HasKey(g => g.Id);
+            entity.HasIndex(g => new { g.UserId, g.Year }).IsUnique();
+            entity.HasOne(g => g.User).WithMany().HasForeignKey(g => g.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // Avaliações

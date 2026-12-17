@@ -110,3 +110,52 @@ Quando não há capa, o frontend exibe um placeholder elegante.
 ## Licença
 
 Projeto de portfólio pessoal.
+
+## Nova experiência visual e funcionalidades
+
+A interface foi unificada com a referência visual escolhida: superfícies creme e brancas, roxo como cor de destaque, cartões discretos, navegação lateral e adaptação para telas menores.
+
+Além da biblioteca e do progresso por livro, a nova versão inclui:
+
+- Dashboard com leitura em destaque, total de livros, páginas lidas e avaliação média.
+- Registro diário de páginas lidas, sequência atual e melhor sequência.
+- Metas anuais de livros, diárias de páginas e mensais de páginas.
+- Calendário resumido de atividade de leitura.
+- Valor da coleção, preço individual e cálculo de total e média (preço informado manualmente pelo leitor).
+- Lista de desejos e favoritos.
+- Visualização de detalhes do livro em modal, com ação separada para editar ou excluir.
+- Sugestão automática de gênero a partir dos assuntos retornados pela Open Library; quando não houver classificação disponível, usa "Literatura geral" como sugestão editável.
+
+## Atualização do banco de dados
+
+A migration `20261216000000_AddReadingTrackerAndCollection` adiciona os campos opcionais de preço/favorito/lista de desejos aos livros e cria as tabelas de atividades diárias e metas. Ela preserva os registros existentes. A API aplica migrations pendentes na inicialização.
+
+**Antes de publicar:** faça um backup do PostgreSQL do Render. Depois envie o código ao GitHub e acompanhe o deploy da API no Render. Confirme nos logs que a migration foi aplicada antes de testar as novas funções no site.
+
+## Teste local
+
+Terminal 1 — API (com User Secrets configurados):
+
+```bash
+cd backend
+dotnet run --project BookShelf.Api --launch-profile http
+```
+
+Terminal 2 — frontend:
+
+```bash
+cd frontend
+py -m http.server 5500
+```
+
+Abra `http://127.0.0.1:5500`. Quando aberto em `localhost` ou `127.0.0.1`, o cliente usa a API local em `http://localhost:5069/api`; no domínio publicado, usa a API do Render.
+
+## Publicação
+
+1. Faça backup do banco PostgreSQL do Render.
+2. Revise e envie as alterações para o GitHub.
+3. Aguarde o deploy do Render e confirme a migration nos logs.
+4. Aguarde o deploy da Vercel.
+5. Teste login, biblioteca, detalhes, registro de leitura, metas e preços com uma conta existente.
+
+Os preços são cadastrados manualmente; o catálogo Open Library não fornece preço confiável para cada edição. Nenhum preço é inventado ou preenchido automaticamente.

@@ -11,12 +11,22 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configuração do banco de dados PostgreSQL
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    )
-);
+// Configuração do banco de dados:
+// Produção/Development → PostgreSQL
+// Testing → EF InMemory (somente ambiente de testes automatizados)
+if (builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseInMemoryDatabase("BookShelf_Testing"));
+}
+else
+{
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseNpgsql(
+            builder.Configuration.GetConnectionString("DefaultConnection")
+        )
+    );
+}
 
 // Serviços da aplicação
 builder.Services.AddScoped<PasswordService>();
@@ -30,10 +40,20 @@ builder.Services.AddHttpClient<OpenLibraryService>(client =>
 });
 
 // Configuração do JWT
-var jwtKey = builder.Configuration["Jwt:Key"]
-    ?? throw new InvalidOperationException(
+var jwtKey = builder.Configuration["Jwt:Key"];
+
+if (string.IsNullOrWhiteSpace(jwtKey) &&
+    builder.Environment.IsEnvironment("Testing"))
+{
+    jwtKey = "BookShelf-Testing-Only-Key-32-Chars-Minimum!";
+}
+
+if (string.IsNullOrWhiteSpace(jwtKey))
+{
+    throw new InvalidOperationException(
         "A chave JWT não foi configurada."
     );
+}
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -118,24 +138,18 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 // Aplica automaticamente as migrations no banco de dados
-using (var scope = app.Services.CreateScope())
+// Aplica migrations automaticamente, exceto durante os testes
+if (!app.Environment.IsEnvironment("Testing"))
 {
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
-    var pendentes = db.Database.GetPendingMigrations().ToList();
-
-    Console.WriteLine("========== BOOKSHELF MIGRATIONS ==========");
-    Console.WriteLine($"Migrations pendentes: {pendentes.Count}");
-
-    foreach (var migration in pendentes)
+    using (var scope = app.Services.CreateScope())
     {
-        Console.WriteLine($"Pendente: {migration}");
+        var db = scope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+
+        db.Database.Migrate();
+
+        Console.WriteLine("BookShelf: migrations aplicadas com sucesso!");
     }
-
-    db.Database.Migrate();
-
-    Console.WriteLine("Migrations aplicadas com sucesso!");
-    Console.WriteLine("==========================================");
 }
 
 // Configuração do pipeline HTTP
@@ -144,7 +158,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseRouting();
 

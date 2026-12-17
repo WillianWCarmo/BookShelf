@@ -309,6 +309,9 @@ public class BooksController : ControllerBase
             Genre = request.Genre?.Trim(),
             Status = status,
             Rating = request.Rating,
+            Price = request.Price,
+            IsFavorite = request.IsFavorite,
+            IsWishlist = request.IsWishlist,
             TotalPages = request.TotalPages,
             CurrentPage = request.CurrentPage,
             StartedAt = startedAt,
@@ -361,6 +364,9 @@ public class BooksController : ControllerBase
         book.Genre = request.Genre?.Trim();
         book.Status = newStatus;
         book.Rating = request.Rating;
+        book.Price = request.Price;
+        book.IsFavorite = request.IsFavorite ?? book.IsFavorite;
+        book.IsWishlist = request.IsWishlist ?? book.IsWishlist;
         book.TotalPages = request.TotalPages;
         book.CurrentPage = request.CurrentPage;
 

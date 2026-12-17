@@ -31,6 +31,13 @@ public class UpdateBookRequest
     [Range(1, 5, ErrorMessage = "A avaliação deve ser entre 1 e 5.")]
     public int? Rating { get; set; }
 
+    [Range(0, 1000000, ErrorMessage = "O preço deve ser positivo.")]
+    public decimal? Price { get; set; }
+
+    public bool? IsFavorite { get; set; }
+
+    public bool? IsWishlist { get; set; }
+
     [Range(1, 100000, ErrorMessage = "O número de páginas deve ser positivo.")]
     public int? TotalPages { get; set; }
 

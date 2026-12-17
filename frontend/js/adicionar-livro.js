@@ -320,6 +320,7 @@ const AdicionarLivro = {
             description: description || null,
             status,
             rating: ratingValue ? Number(ratingValue) : null,
+            price: document.getElementById('price')?.value ? Number(document.getElementById('price').value.replace(',', '.')) : null,
             totalPages: totalPagesValue ? Number(totalPagesValue) : null
         };
 

@@ -269,6 +269,7 @@ const EditarLivro = {
             document.getElementById('status').value = book.status || 'Quero ler';
             document.getElementById('rating').value =
                 book.rating == null ? '' : String(book.rating);
+            if (document.getElementById('price')) document.getElementById('price').value = book.price ?? '';
 
             const totalPagesEl = document.getElementById('totalPages');
             const currentPageEl = document.getElementById('currentPage');
@@ -347,6 +348,7 @@ const EditarLivro = {
             description: document.getElementById('description').value.trim() || null,
             status: document.getElementById('status').value,
             rating: ratingValue ? Number(ratingValue) : null,
+            price: document.getElementById('price')?.value ? Number(document.getElementById('price').value.replace(',', '.')) : null,
             totalPages: document.getElementById('totalPages')?.value
                 ? Number(document.getElementById('totalPages').value)
                 : null,

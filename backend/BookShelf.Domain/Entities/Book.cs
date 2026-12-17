@@ -22,6 +22,12 @@ public class Book
 
     public int? Rating { get; set; }
 
+    public decimal? Price { get; set; }
+
+    public bool IsFavorite { get; set; }
+
+    public bool IsWishlist { get; set; }
+
     // Progresso de leitura
     public int? TotalPages { get; set; }
 
