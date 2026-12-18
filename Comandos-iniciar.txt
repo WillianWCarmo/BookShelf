@@ -5,7 +5,11 @@ BOOKSHELF — COMO INICIAR NO WINDOWS / GIT BASH
 cd ~/OneDrive/Área\ de\ Trabalho/BookShelf/backend
 dotnet run --project BookShelf.Api --launch-profile http
 
-A API local deve ficar disponível em http://localhost:5069
+<<<<<<< HEAD
+A API local deve ficar disponível em http://localhost:5069.
+=======
+A API local deve ficar disponível em http://localhost:5069.
+>>>>>>> 0e2adfea8365c2a6b99851d6d74c4db5ca08fb1b
 
 2) Frontend (Terminal 2)
 
