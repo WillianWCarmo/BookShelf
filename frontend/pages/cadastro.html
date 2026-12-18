@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Crie sua conta no BookShelf e organize suas leituras.">
+
+    <title>Criar conta | BookShelf</title>
+
+    <link rel="stylesheet" href="../css/themes.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/app-theme.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="../js/theme.js" defer></script>
+    <script src="../js/api.js" defer></script>
+    <script src="../js/auth.js" defer></script>
+</head>
+
+<body>
+
+    <div class="auth-page">
+
+        <!-- CABEÇALHO -->
+        <header class="auth-header">
+
+            <a href="../index.html" class="logo">
+                <span class="logo-icon">B</span>
+                BookShelf
+            </a>
+
+            <button
+                class="theme-toggle"
+                id="themeToggle"
+                type="button"
+                aria-label="Alternar tema"
+            >
+                🌙
+            </button>
+
+        </header>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="auth-main">
+
+            <section class="auth-card">
+
+                <div class="auth-heading">
+
+                    <h1>Crie sua conta</h1>
+
+                    <p>
+                        Organize seus livros, acompanhe suas leituras
+                        e construa sua biblioteca pessoal.
+                    </p>
+
+                </div>
+
+                <form class="auth-form" id="registerForm">
+
+                    <div class="form-group">
+
+                        <label for="name">Nome completo</label>
+
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="Digite seu nome"
+                            maxlength="100"
+                            autocomplete="name"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="email">E-mail</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="seu@email.com"
+                            maxlength="150"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="password">Senha</label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Crie uma senha"
+                            minlength="8"
+                            maxlength="64"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="confirmPassword">Confirmar senha</label>
+
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            name="confirmPassword"
+                            placeholder="Digite sua senha novamente"
+                            minlength="8"
+                            maxlength="64"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="auth-error" id="registerError" role="alert"></div>
+
+                    <div class="auth-success" id="registerSuccess" role="status"></div>
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+                        Criar minha conta
+                    </button>
+
+                </form>
+
+                <div class="auth-footer">
+
+                    Já possui uma conta?
+
+                    <a href="../index.html">
+                        Fazer login
+                    </a>
+
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- RODAPÉ -->
+        <footer class="auth-bottom">
+            © 2026 BookShelf. Sua biblioteca, do seu jeito.
+        </footer>
+
+    </div>
+
+</body>
+</html>

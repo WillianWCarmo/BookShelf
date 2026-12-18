@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adicionar livro | BookShelf</title>
+
+    <link rel="stylesheet" href="../css/themes.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/adicionar-livro.css">
+    <link rel="stylesheet" href="../css/app-theme.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="../js/theme.js" defer></script>
+    <script src="../js/api.js" defer></script>
+    <script src="../js/auth.js" defer></script>
+    <script src="../js/adicionar-livro.js" defer></script>
+</head>
+<body class="add-book-page">
+
+    <header class="add-book-header">
+        <a href="biblioteca.html" class="logo">
+            <span class="logo-icon">B</span>
+            <span>BookShelf</span>
+        </a>
+
+        <button class="theme-toggle" id="themeToggle" type="button"
+                aria-label="Alterar tema">🌙</button>
+    </header>
+
+    <main class="add-book-container">
+
+        <a href="biblioteca.html" class="back-link"><i data-lucide="arrow-left"></i> Voltar para biblioteca</a>
+
+        <section class="add-book-card">
+
+            <div class="add-book-heading">
+                <span class="add-book-icon"><i data-lucide="book-plus"></i></span>
+                <h1>Adicionar novo livro</h1>
+                <p>Pesquise no catálogo ou preencha as informações manualmente.</p>
+            </div>
+
+            <div class="form-message error-message" id="bookError" role="alert"></div>
+            <div class="form-message success-message" id="bookSuccess" role="status"></div>
+
+            <!-- Busca automática -->
+            <div class="catalog-search">
+                <label for="catalogQuery"><i data-lucide="search"></i> Buscar livro no catálogo</label>
+                <div class="catalog-search-row">
+                    <input type="search" id="catalogQuery"
+                           placeholder="Digite título, autor ou ISBN..."
+                           autocomplete="off"
+                           maxlength="200">
+                </div>
+                <small class="field-hint">As sugestões aparecem automaticamente enquanto você digita.</small>
+
+                <div id="catalogStatus" class="catalog-status" hidden></div>
+                <div id="catalogResults" class="catalog-results" hidden></div>
+            </div>
+
+            <div class="form-divider">
+                <span>ou preencha manualmente</span>
+            </div>
+
+            <form id="bookForm">
+
+                <div class="cover-preview-wrap" id="coverPreviewWrap" hidden>
+                    <img id="coverPreview" alt="Prévia da capa" class="cover-preview">
+                    <button type="button" id="clearCoverButton" class="clear-cover-btn">Remover capa</button>
+                </div>
+
+                <div class="form-group">
+                    <label for="title"><i data-lucide="book-text"></i> Título do livro *</label>
+                    <input type="text" id="title" name="title"
+                           maxlength="200" required
+                           placeholder="Ex.: O Senhor dos Anéis">
+                </div>
+
+                <div class="form-group">
+                    <label for="author"><i data-lucide="user-round"></i> Autor *</label>
+                    <input type="text" id="author" name="author"
+                           maxlength="150" required
+                           placeholder="Nome do autor">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="genre"><i data-lucide="tags"></i> Gênero literário</label>
+                        <input type="text" id="genre" name="genre"
+                               maxlength="100"
+                               placeholder="Ex.: Fantasia">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status"><i data-lucide="book-open-check"></i> Status de leitura</label>
+                        <select id="status" name="status">
+                            <option value="Quero ler">Quero ler</option>
+                            <option value="Lendo">Lendo</option>
+                            <option value="Concluído">Concluído</option>
+                            <option value="Pausado">Pausado</option>
+                            <option value="Abandonado">Abandonado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="coverUrl"><i data-lucide="image"></i> URL da capa</label>
+                    <input type="url" id="coverUrl" name="coverUrl"
+                           maxlength="500"
+                           placeholder="Preenchida automaticamente ao selecionar um livro">
+                    <small>Opcional. Você também pode colar um endereço de imagem.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="description"><i data-lucide="align-left"></i> Descrição</label>
+                    <textarea id="description" name="description"
+                              maxlength="1000" rows="4"
+                              placeholder="Escreva uma breve descrição do livro..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="totalPages"><i data-lucide="files"></i> Total de páginas</label>
+                    <input type="number" id="totalPages" name="totalPages"
+                           min="1" max="100000" placeholder="Ex.: 320">
+                </div>
+
+                <div class="form-group">
+                    <label for="price"><i data-lucide="wallet"></i> Preço do livro (R$)</label>
+                    <input type="number" id="price" name="price" min="0" max="1000000" step="0.01" placeholder="Ex.: 59,90">
+                    <small id="priceHint">Tentaremos encontrar um preço de referência automaticamente quando houver ISBN. Você poderá corrigir o valor.</small>
+                </div>
+
+                <div class="add-book-actions">
+                    <a href="biblioteca.html" class="cancel-button">Cancelar</a>
+                    <button type="submit" class="primary-button" id="saveBookButton">
+                        <i data-lucide="plus-circle"></i> Adicionar à biblioteca
+                    </button>
+                </div>
+
+            </form>
+        </section>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+
+/* ========================================
+   BOOKSHELF - TEMAS
+======================================== */
+
+:root {
+    color-scheme: light;
+
+    --primary: #7C3AED;
+    --primary-hover: #6D28D9;
+    --background: #FFFFFF;
+    --surface: #F8F8FA;
+    --surface-hover: #F1F0F5;
+    --text: #202027;
+    --text-secondary: #777783;
+    --border: #E8E7ED;
+    --input-background: #FFFFFF;
+    --shadow: 0 10px 35px rgba(30, 20, 50, 0.06);
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --primary: #A78BFA;
+    --primary-hover: #8B5CF6;
+    --background: #141318;
+    --surface: #1D1B24;
+    --surface-hover: #282530;
+    --text: #F5F3FA;
+    --text-secondary: #A5A1B0;
+    --border: #34313E;
+    --input-background: #1D1B24;
+    --shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+* {
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease;
+}

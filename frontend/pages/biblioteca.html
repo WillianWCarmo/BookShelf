@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Biblioteca | BookShelf</title>
+
+    <link rel="stylesheet" href="../css/themes.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/biblioteca.css">
+    <link rel="stylesheet" href="../css/app-theme.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script src="../js/theme.js" defer></script>
+    <script src="../js/api.js" defer></script>
+    <script src="../js/auth.js" defer></script>
+    <script src="../js/biblioteca.js" defer></script>
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+
+        <a href="biblioteca.html" class="logo">
+            <span class="logo-icon">B</span>
+            <span>BookShelf</span>
+        </a>
+
+        <div class="sidebar-section">
+            <p class="sidebar-label">Menu principal</p>
+            <a href="#dashboard" class="sidebar-link active" data-view="dashboard"><i data-lucide="layout-dashboard" class="sidebar-icon"></i> Início / Dashboard</a>
+            <a href="#library" class="sidebar-link" data-view="library"><i data-lucide="library" class="sidebar-icon"></i> Minha Biblioteca</a>
+            <a href="#diary" class="sidebar-link" data-view="diary"><i data-lucide="notebook-pen" class="sidebar-icon"></i> Diário de leitura</a>
+            <a href="#goals" class="sidebar-link" data-view="goals"><i data-lucide="target" class="sidebar-icon"></i> Desafios & Metas</a>
+            <a href="#collection" class="sidebar-link" data-view="collection"><i data-lucide="wallet" class="sidebar-icon"></i> Valor da Coleção</a>
+            <a href="#wishlist" class="sidebar-link" data-view="wishlist"><i data-lucide="bookmark-heart" class="sidebar-icon"></i> Desejos / Fila</a>
+            <a href="#favorites" class="sidebar-link" data-view="favorites"><i data-lucide="star" class="sidebar-icon"></i> Favoritos</a>
+        </div>
+        <div class="sidebar-section">
+            <p class="sidebar-label">Conta</p>
+            <a href="perfil.html" class="sidebar-link" id="profileLink"><i data-lucide="user-round" class="sidebar-icon"></i> Meu perfil</a>
+            <a href="#" class="sidebar-link" id="logoutButton"><i data-lucide="log-out" class="sidebar-icon"></i> Sair da conta</a>
+        </div>
+        <div class="sidebar-bottom">
+            <div class="sidebar-goal-card"><small>Meta de leitura</small><strong id="sidebarGoalCount">0 de 12 livros</strong><div class="panel-track"><span id="sidebarGoalBar"></span></div></div>
+            <div class="sidebar-streak-card"><strong>🔥 <span id="sidebarStreak">0 dias seguidos</span></strong><small>Continue sua sequência!</small></div>
+            <button class="sidebar-link" id="themeToggle" type="button"><i data-lucide="sun-moon" class="sidebar-icon"></i> Configurações de tema</button>
+        </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="topbar-title">
+                <h1 id="dashboardGreeting">Olá! Boas leituras hoje.</h1>
+                <p id="dashboardDate">Sua jornada literária continua.</p><div class="streak-pill" id="streakPill">🔥 0 dias seguidos</div>
+            </div>
+            <div class="topbar-actions dashboard-top-actions">
+                <label class="dashboard-search"><i data-lucide="search"></i><input type="search" id="globalSearchInput" placeholder="Buscar qualquer livro no catálogo..."></label>
+                <div id="catalogSearchResults" class="catalog-search-results" hidden><div class="catalog-results-head"><strong>Resultados do catálogo</strong><button type="button" id="closeCatalogSearch" aria-label="Fechar pesquisa"><i data-lucide="x"></i></button></div></div>
+                <button class="primary-button top-add-button" id="addBookButton" type="button">＋ Adicionar livro</button>
+                <div class="top-user-profile"><div class="user-avatar" id="userAvatar">U</div><div><strong id="topUserName">Leitor BookShelf</strong><small>Leitor(a)</small></div></div>
+            </div>
+        </header>
+
+
+
+
+        <section class="dashboard-extras">
+            <article class="dashboard-panel"><h3>🎯 Meta de leitura</h3><div class="panel-value" id="completedBooks">0 livros concluídos</div><p>Acompanhe seus livros concluídos e mantenha suas metas em dia.</p><div class="panel-track"><span id="goalProgressBar" style="width:0%"></span></div></article>
+            <article class="dashboard-panel"><h3>🔥 Sequência de leitura</h3><div class="panel-value" id="streakValue">0 dias</div><p id="streakHint">Registre sua leitura de hoje para começar sua sequência.</p><button class="secondary-button" id="registerReadingButton" type="button">Registrar leitura do dia</button></article>
+        </section>
+
+        <section class="dashboard-feature" id="featuredReading">
+            <div class="featured-heading"><div><h2>Leitura em Destaque</h2><p>Até 3 livros em andamento</p></div><span class="featured-limit"><i data-lucide="bookmark-check"></i> 3 vagas</span></div>
+            <div class="featured-books-grid" id="featuredBooksGrid"><p class="feature-empty">Suas leituras em andamento aparecerão aqui.</p></div>
+        </section>
+
+        <section class="stats-grid dashboard-stats" aria-label="Resumo da biblioteca">
+            <article class="stat-card"><div class="stat-card-header"><span>Total de livros</span><span class="stat-icon">▤</span></div><strong class="stat-number" id="totalBooks">0</strong><small style="color:#817970">Na sua biblioteca</small></article>
+            <article class="stat-card"><div class="stat-card-header"><span>Páginas lidas</span><span class="stat-icon">▱</span></div><strong class="stat-number" id="pagesRead">0</strong><small style="color:#817970">Somando seu progresso</small></article>
+            <article class="stat-card"><div class="stat-card-header"><span>Avaliação média</span><span class="stat-icon">☆</span></div><strong class="stat-number" id="averageRating">—</strong><small style="color:#817970">Notas dos seus livros</small></article>
+        </section>
+
+
+
+        <!-- CABEÇALHO DA BIBLIOTECA -->
+        <section id="personalLibrarySection">
+
+            <div class="library-header">
+                <h2>Minha Biblioteca</h2>
+
+
+            </div>
+
+            <!-- PESQUISA E FILTROS -->
+            <div class="library-filters">
+
+                <div class="search-box">
+                    <span class="search-icon">⌕</span>
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Pesquisar por título ou autor..."
+                    >
+                </div>
+
+                <select id="statusFilter">
+                    <option value="">Todos os status</option>
+                    <option value="Quero ler">Quero ler</option>
+                    <option value="Lendo">Lendo</option>
+                    <option value="Concluído">Concluído</option>
+                    <option value="Pausado">Pausado</option>
+                    <option value="Abandonado">Abandonado</option>
+                </select>
+
+                <select id="genreFilter">
+                    <option value="">Todos os gêneros</option>
+                </select>
+
+                <select id="sortFilter">
+                    <option value="createdAt">Mais recentes</option>
+                    <option value="title">Título</option>
+                    <option value="author">Autor</option>
+                    <option value="rating">Avaliação</option>
+                </select>
+
+            </div>
+
+            <!-- LISTA DE LIVROS -->
+            <div class="book-grid" id="bookGrid">
+
+                <div class="empty-state">
+                    <div class="empty-state-icon">📚</div>
+                    <h3>Carregando sua biblioteca...</h3>
+                    <p>Estamos buscando seus livros.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section id="extraViews" class="extra-views" hidden>
+          <section class="app-view" id="view-diary" hidden>
+            <div class="app-page-heading diary-heading"><div><h1>Diário de leitura</h1><p>Registre cada sessão e acompanhe sua rotina de leitura.</p></div><button class="primary-button" id="diaryAddSession" type="button">＋ Nova sessão</button></div>
+            <div class="reading-calendar-panel">
+              <div class="calendar-toolbar"><button type="button" class="secondary-button" id="calendarPrevious" aria-label="Mês anterior">‹</button><h2 id="calendarMonthTitle">Mês</h2><button type="button" class="secondary-button" id="calendarNext" aria-label="Próximo mês">›</button></div>
+              <div class="reading-calendar-grid calendar-weekdays"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+              <div class="reading-calendar-grid" id="readingCalendarGrid"></div>
+              <p class="calendar-legend"><span></span> Dia com leitura registrada</p>
+            </div>
+            <div class="diary-sessions-panel"><div class="diary-sessions-heading"><div><h2 id="selectedDayTitle">Sessões de leitura</h2><p id="selectedDaySummary">Selecione um dia no calendário.</p></div></div><div id="diarySessionsList" class="diary-session-list"><p class="empty-state">Carregando sessões...</p></div></div>
+          </section>
+          <section class="app-view" id="view-goals" hidden>
+            <div class="app-page-heading"><div><h1>Desafios & Metas</h1><p>Escolha metas realistas e acompanhe seu avanço diário, mensal e anual.</p></div></div>
+            <div class="goal-editor"><label>Meta anual de livros<input id="annualBooksTarget" type="number" min="1" max="500" value="12"></label><label>Meta diária de páginas<input id="dailyPagesTarget" type="number" min="1" max="5000" value="20"></label><label>Meta mensal de páginas<input id="monthlyPagesTarget" type="number" min="1" max="100000" value="600"></label><button class="primary-button" id="saveGoalsButton">Salvar metas</button></div>
+            <div class="stats-grid"><article class="stat-card"><span>Livros concluídos no ano</span><strong class="stat-number" id="goalBooksProgress">0 / 12</strong><div class="panel-track"><span id="annualGoalBar"></span></div><small>Atualizado conforme seus livros concluídos.</small></article><article class="stat-card"><span>Páginas hoje</span><strong class="stat-number" id="goalDailyProgress">0</strong><div class="panel-track"><span id="dailyGoalBar"></span></div><small>Registre suas páginas para atualizar.</small></article><article class="stat-card"><span>Páginas no mês</span><strong class="stat-number" id="goalMonthlyProgress">0</strong><div class="panel-track"><span id="monthlyGoalBar"></span></div><small>Progresso acumulado neste mês.</small></article></div>
+          </section>
+          <section class="app-view" id="view-collection" hidden>
+            <div class="app-page-heading"><div><h1>Valor da coleção</h1><p>Controle quanto vale sua biblioteca pessoal.</p></div></div>
+            <div class="stats-grid"><article class="stat-card"><span>Valor total</span><strong class="stat-number" id="collectionTotal">R$ 0,00</strong></article><article class="stat-card"><span>Livros com preço</span><strong class="stat-number" id="collectionPriced">0</strong></article></div>
+            <div id="collectionList" class="collection-list"></div>
+          </section>
+          <section class="app-view" id="view-wishlist" hidden><div class="app-page-heading"><div><h1>Lista de desejos</h1><p>Livros que você quer ler ou adicionar à coleção.</p></div></div><div id="wishlistList" class="book-grid"></div></section>
+          <section class="app-view" id="view-favorites" hidden><div class="app-page-heading"><div><h1>Favoritos</h1><p>Seus livros especiais em um só lugar.</p></div></div><div id="favoritesList" class="book-grid"></div></section>
+        </section>
+
+    </main>
+
+</div>
+
+<div class="reading-modal-backdrop" id="readingModal" aria-hidden="true"><form class="reading-modal" id="readingForm"><button type="button" class="modal-close" id="closeReadingModal">×</button><h2 id="readingModalTitle">Registrar leitura</h2><p>Adicione os detalhes desta sessão.</p><label>Livro (opcional)<select id="activityBookId"><option value="">Leitura geral</option></select></label><label>Páginas lidas<input id="activityPages" type="number" min="1" max="5000" required placeholder="Ex.: 25"></label><label>Data da leitura<input id="activityDate" type="date" required></label><label>Duração em minutos (opcional)<input id="activityDuration" type="number" min="1" max="1440" placeholder="Ex.: 35"></label><label>Observações (opcional)<textarea id="activityNotes" rows="3" maxlength="1000" placeholder="O que achou desta sessão?"></textarea></label><div class="book-detail-actions"><button type="button" class="secondary-button" id="cancelReading">Cancelar</button><button type="submit" class="primary-button" id="readingSubmitButton">Registrar sessão</button></div></form></div>
+
+<div class="book-detail-backdrop" id="bookDetailBackdrop" aria-hidden="true">
+  <section class="book-detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailBookTitle">
+    <button type="button" class="modal-close" id="closeBookDetail" aria-label="Fechar">×</button>
+    <div class="book-detail-top">
+      <div id="detailBookCover" class="book-detail-cover-placeholder">📖</div>
+      <div class="book-detail-copy">
+        <h2 id="detailBookTitle">Detalhes do livro</h2>
+        <p class="detail-author" id="detailBookAuthor"></p>
+        <p id="detailBookMeta"></p>
+        <p id="detailBookDescription" style="margin-top:12px"></p>
+      </div>
+    </div>
+    <div class="book-detail-actions">
+      <button type="button" class="secondary-button" id="toggleFavoriteFromDetail">☆ Favoritar</button>
+      <button type="button" class="secondary-button" id="toggleWishlistFromDetail">♡ Lista de desejos</button>
+      <button type="button" class="secondary-button" id="closeBookDetailFooter">Fechar</button>
+      <button type="button" class="primary-button" id="editBookFromDetail">Editar livro</button>
+    </div>
+  </section>
+</div>
+
+
+<div class="app-modal-backdrop" id="appModal" aria-hidden="true"><section class="app-modal" role="dialog" aria-modal="true" aria-labelledby="appModalTitle"><button class="app-modal-close" id="appModalClose" aria-label="Fechar"><i data-lucide="x"></i></button><div class="app-modal-icon"><i data-lucide="sparkles"></i></div><h2 id="appModalTitle">BookShelf</h2><p id="appModalMessage"></p><div id="appModalFields"></div><div class="app-modal-actions" id="appModalActions"></div></section></div>
+<div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>

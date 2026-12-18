@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Gerencie seus dados no BookShelf."><title>Meu perfil | BookShelf</title>
+<link rel="stylesheet" href="../css/themes.css"><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/biblioteca.css"><link rel="stylesheet" href="../css/perfil.css">
+    <link rel="stylesheet" href="../css/app-theme.css">
+<script src="../js/theme.js" defer></script><script src="../js/api.js" defer></script><script src="../js/auth.js" defer></script><script src="../js/perfil.js" defer></script>
+</head><body><div class="app-layout">
+<aside class="sidebar">
+<a href="biblioteca.html" class="logo"><span class="logo-icon">B</span><span>BookShelf</span></a>
+<nav class="sidebar-section" aria-label="Biblioteca"><p class="sidebar-label">Biblioteca</p>
+<a href="biblioteca.html" class="sidebar-link"><span class="sidebar-icon">▦</span>Minha biblioteca</a>
+<a href="biblioteca.html?status=Quero%20ler" class="sidebar-link"><span class="sidebar-icon">♡</span>Quero ler</a>
+<a href="biblioteca.html?status=Lendo" class="sidebar-link"><span class="sidebar-icon">◷</span>Lendo</a>
+<a href="biblioteca.html?status=Concluído" class="sidebar-link"><span class="sidebar-icon">✓</span>Concluídos</a></nav>
+<nav class="sidebar-section" aria-label="Conta"><p class="sidebar-label">Conta</p>
+<a href="perfil.html" class="sidebar-link active"><span class="sidebar-icon">◉</span>Meu perfil</a>
+<a href="#" class="sidebar-link" id="logoutButton"><span class="sidebar-icon">↪</span>Sair da conta</a></nav>
+<div class="sidebar-bottom"><button class="sidebar-link" id="themeToggle" type="button"><span class="sidebar-icon">◐</span>Alterar tema</button></div>
+</aside>
+<main class="main-content profile-main"><header class="topbar"><div class="topbar-title"><p class="eyebrow">SUA CONTA</p><h1>Meu perfil</h1><p>Atualize suas informações pessoais.</p></div><a class="user-avatar" href="perfil.html" id="userAvatar" aria-label="Meu perfil">U</a></header>
+<section class="profile-card"><div class="profile-intro"><div class="profile-avatar" id="profileAvatar">U</div><div><h2>Informações pessoais</h2><p>Esses dados identificam sua conta no BookShelf.</p></div></div>
+<form id="profileForm" class="profile-form"><div class="profile-field"><label for="name">Nome</label><input id="name" name="name" type="text" maxlength="100" autocomplete="name" required></div>
+<div class="profile-field"><label for="email">E-mail</label><input id="email" name="email" type="email" maxlength="150" autocomplete="email" required></div>
+<div class="profile-message" id="profileMessage" role="status" aria-live="polite"></div>
+<div class="profile-actions"><a class="secondary-button" href="biblioteca.html">Voltar à biblioteca</a><button class="primary-button save-profile" type="submit" id="saveProfile">Salvar alterações</button></div></form></section>
+<p class="profile-note">Suas informações são privadas e vinculadas à sua conta.</p></main></div></body></html>

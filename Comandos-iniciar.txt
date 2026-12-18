@@ -1,0 +1,34 @@
+BOOKSHELF — COMO INICIAR NO WINDOWS / GIT BASH
+
+1) Backend (Terminal 1)
+
+cd ~/OneDrive/Área\ de\ Trabalho/BookShelf/backend
+dotnet run --project BookShelf.Api --launch-profile http
+
+A API local deve ficar disponível em http://localhost:5069
+
+2) Frontend (Terminal 2)
+
+cd ~/OneDrive/Área\ de\ Trabalho/BookShelf/frontend
+py -m http.server 5500
+
+Abra http://127.0.0.1:5500
+
+3) Banco local
+
+Confirme que o PostgreSQL está iniciado e que os .NET User Secrets do projeto
+BookShelf.Api estão configurados para o banco local e para a chave JWT.
+
+O backend aplica migrations pendentes automaticamente na inicialização.
+A migration nova adiciona preço/favoritos/lista de desejos aos livros e cria
+as tabelas de atividades diárias e metas. Faça backup antes de publicar em produção.
+
+4) Publicação
+
+- Faça backup do PostgreSQL do Render.
+- Envie as alterações ao GitHub.
+- Aguarde o deploy do Render e confira os logs da migration.
+- Aguarde o deploy da Vercel.
+
+O cliente escolhe a API local automaticamente quando aberto em localhost;
+no domínio publicado, usa a API do Render.
