@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../css/editar-livro.css">
     <link rel="stylesheet" href="../css/app-theme.css">
 
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="../js/theme.js" defer></script>
     <script src="../js/api.js" defer></script>
     <script src="../js/auth.js" defer></script>
@@ -115,19 +116,6 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="rating">Nota rápida do livro</label>
-                    <select id="rating">
-                        <option value="">Ainda não avaliado</option>
-                        <option value="1">1 estrela</option>
-                        <option value="2">2 estrelas</option>
-                        <option value="3">3 estrelas</option>
-                        <option value="4">4 estrelas</option>
-                        <option value="5">5 estrelas</option>
-                    </select>
-                    <small class="field-hint">Nota simples do livro (independente da resenha abaixo).</small>
-                </div>
-
-                <div class="form-group">
                     <label for="price">Preço do livro (R$)</label>
                     <input type="number" id="price" min="0" max="1000000" step="0.01" placeholder="Ex.: 59,90">
                 </div>
@@ -152,8 +140,13 @@
 
             </form>
 
-            <!-- Seção de avaliação e resenha -->
-            <section id="reviewSection" class="review-section" hidden>
+            <div class="review-modal-backdrop" id="completionReviewModal" aria-hidden="true">
+              <section class="review-modal" role="dialog" aria-modal="true" aria-labelledby="completionReviewTitle">
+                <button type="button" class="modal-close" id="skipReviewButton" aria-label="Fechar">×</button>
+                <h2 id="completionReviewTitle">Você concluiu este livro! ✨</h2>
+                <p>Que tal registrar sua resenha? Escolha sua nota em estrelas.</p>
+
+            <div id="reviewSection" class="review-section">
                 <div class="review-heading">
                     <h2>Minha avaliação e resenha</h2>
                     <p>Registre sua opinião detalhada sobre este livro.</p>
@@ -195,7 +188,9 @@
                         </button>
                     </div>
                 </div>
-            </section>
+            </div>
+              </section>
+            </div>
 
         </section>
     </main>

@@ -304,7 +304,6 @@ const AdicionarLivro = {
         const coverUrl = document.getElementById('coverUrl').value.trim();
         const description = document.getElementById('description').value.trim();
         const status = document.getElementById('status').value;
-        const ratingValue = document.getElementById('rating').value;
         const totalPagesValue = document.getElementById('totalPages')?.value;
 
         if (!title || !author) {
@@ -319,7 +318,6 @@ const AdicionarLivro = {
             coverUrl: coverUrl || null,
             description: description || null,
             status,
-            rating: ratingValue ? Number(ratingValue) : null,
             price: document.getElementById('price')?.value ? Number(document.getElementById('price').value.replace(',', '.')) : null,
             totalPages: totalPagesValue ? Number(totalPagesValue) : null
         };

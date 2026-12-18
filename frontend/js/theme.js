@@ -12,6 +12,7 @@ const ThemeManager = {
 
         this.setTheme(savedTheme || preferredTheme);
         this.bindToggle();
+        if (window.lucide) window.lucide.createIcons();
     },
 
     setTheme(theme) {
@@ -22,7 +23,8 @@ const ThemeManager = {
         const button = document.getElementById('themeToggle');
 
         if (button) {
-            button.textContent = theme === 'dark' ? '☀️' : '🌙';
+            button.innerHTML = `<i data-lucide="${theme === 'dark' ? 'sun' : 'moon'}"></i>`;
+            if (window.lucide) window.lucide.createIcons();
             button.setAttribute(
                 'aria-label',
                 theme === 'dark'

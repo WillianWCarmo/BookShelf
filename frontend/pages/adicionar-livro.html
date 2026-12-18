@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="../css/adicionar-livro.css">
     <link rel="stylesheet" href="../css/app-theme.css">
 
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="../js/theme.js" defer></script>
     <script src="../js/api.js" defer></script>
     <script src="../js/auth.js" defer></script>
@@ -118,25 +119,10 @@
                               placeholder="Escreva uma breve descrição do livro..."></textarea>
                 </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="totalPages">Total de páginas</label>
-                        <input type="number" id="totalPages" name="totalPages"
-                               min="1" max="100000"
-                               placeholder="Ex.: 320">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="rating">Sua avaliação</label>
-                        <select id="rating" name="rating">
-                            <option value="">Ainda não avaliado</option>
-                            <option value="1">1 estrela</option>
-                            <option value="2">2 estrelas</option>
-                            <option value="3">3 estrelas</option>
-                            <option value="4">4 estrelas</option>
-                            <option value="5">5 estrelas</option>
-                        </select>
-                    </div>
+                <div class="form-group">
+                    <label for="totalPages">Total de páginas</label>
+                    <input type="number" id="totalPages" name="totalPages"
+                           min="1" max="100000" placeholder="Ex.: 320">
                 </div>
 
                 <div class="form-group">

@@ -2,6 +2,8 @@ const Biblioteca = {
     books: [],
     stats: null,
     selectedBookId: null,
+    catalogSearchTimer: null,
+    catalogSearchController: null,
 
     init() {
         Auth.requireAuth();
@@ -26,12 +28,16 @@ const Biblioteca = {
 
         document.getElementById('searchInput')
             ?.addEventListener('input', () => this.applyFilters());
-        document.getElementById('globalSearchInput')
-            ?.addEventListener('input', event => {
-                const localSearch = document.getElementById('searchInput');
-                if (localSearch) localSearch.value = event.target.value;
-                this.applyFilters();
-            });
+        document.getElementById('globalSearchInput')?.addEventListener('input', event => {
+            clearTimeout(this.catalogSearchTimer);
+            const query = event.target.value.trim();
+            const panel = document.getElementById('catalogSearchResults');
+            if (query.length < 2) { if (panel) panel.hidden = true; return; }
+            this.catalogSearchTimer = setTimeout(() => this.searchCatalog(query), 350);
+        });
+        document.getElementById('appModalClose')?.addEventListener('click', () => this.closeAppModal());
+        document.getElementById('appModal')?.addEventListener('click', e => { if (e.target.id === 'appModal') this.closeAppModal(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') this.closeAppModal(); });
 
         document.getElementById('statusFilter')
             ?.addEventListener('change', () => this.applyFilters());
@@ -96,9 +102,9 @@ const Biblioteca = {
     applyInitialQuery() {
         const params = new URLSearchParams(window.location.search);
         const status = params.get('status');
-        if (!status) return;
-        const select = document.getElementById('statusFilter');
-        if (select) select.value = status;
+        if (status) { const select = document.getElementById('statusFilter'); if (select) select.value = status; }
+        const requestedView = (window.location.hash || '').replace('#','');
+        this.switchView(['dashboard','library','goals','collection','wishlist','favorites'].includes(requestedView) ? requestedView : 'dashboard');
     },
 
     loadUser() {
@@ -266,8 +272,8 @@ const Biblioteca = {
     },
 
     applyFilters() {
-        const search = (document.getElementById('searchInput')?.value || '')
-            .trim().toLowerCase();
+        const search = (document.getElementById('searchInput')?.value || document.getElementById('globalSearchInput')?.value || '')
+            .trim().toLocaleLowerCase('pt-BR');
 
         const status = document.getElementById('statusFilter')?.value || '';
         const genre = document.getElementById('genreFilter')?.value || '';
@@ -277,7 +283,8 @@ const Biblioteca = {
             const matchesSearch =
                 !search ||
                 (book.title || '').toLowerCase().includes(search) ||
-                (book.author || '').toLowerCase().includes(search);
+                (book.author || '').toLocaleLowerCase('pt-BR').includes(search) ||
+                (book.genre || '').toLocaleLowerCase('pt-BR').includes(search);
 
             const matchesStatus = !status || book.status === status;
             const matchesGenre = !genre || book.genre === genre;
@@ -437,22 +444,22 @@ const Biblioteca = {
 
     switchView(view) {
         const isDashboard = view === 'dashboard' || view === 'library';
-        const dashboardNodes = ['featuredReading', 'streakPill', 'dashboardGreeting', 'dashboardDate', 'dashboard-stats-placeholder'];
+        
         const feature = document.getElementById('featuredReading');
         const extras = document.getElementById('extraViews');
         const librarySection = document.getElementById('bookGrid')?.closest('section');
         const stats = document.querySelector('.dashboard-stats');
         const panels = document.querySelector('.dashboard-extras');
         [feature, stats, panels].forEach(el => { if (el) el.hidden = !isDashboard; });
-        if (librarySection) librarySection.hidden = view !== 'library' && view !== 'dashboard';
+        if (librarySection) librarySection.hidden = view !== 'library';
         if (extras) extras.hidden = isDashboard;
         document.querySelectorAll('.app-view').forEach(el => el.hidden = el.id !== `view-${view}`);
         document.querySelectorAll('[data-view]').forEach(el => el.classList.toggle('active', el.dataset.view === view));
-        if (view === 'dashboard') { if (librarySection) librarySection.hidden = false; }
+
         if (view === 'collection') this.renderCollection();
         if (view === 'wishlist') this.renderSpecialList('wishlistList', b => b.isWishlist);
         if (view === 'favorites') this.renderSpecialList('favoritesList', b => b.isFavorite);
-        if (view === 'goals' || view === 'statistics') this.loadReadingDashboard();
+        if (view === 'goals') this.loadReadingDashboard();
         window.location.hash = view;
     },
 
@@ -467,11 +474,13 @@ const Biblioteca = {
             set('streakHint', `Sua melhor sequência é de ${data.bestStreak || 0} dias.`);
             set('statBestStreak', `${data.bestStreak || 0} dias`);
             set('statPages', (data.totalPagesRead || 0).toLocaleString('pt-BR'));
-            set('goalDailyProgress', `${data.todayPages || 0} páginas`);
-            set('goalMonthlyProgress', `${data.monthPages || 0} páginas`);
-            const dailyBar = document.getElementById('dailyGoalBar'); if (dailyBar) dailyBar.style.width = `${Math.min(100, (data.todayPages || 0) / (goal.dailyPagesTarget || 20) * 100)}%`;
-            const monthlyBar = document.getElementById('monthlyGoalBar'); if (monthlyBar) monthlyBar.style.width = `${Math.min(100, (data.monthPages || 0) / (goal.monthlyPagesTarget || 600) * 100)}%`;
             const goal = data.goal || {};
+            const dailyTarget = Number(goal.dailyPagesTarget) || 20;
+            const monthlyTarget = Number(goal.monthlyPagesTarget) || 600;
+            set('goalDailyProgress', `${data.todayPages || 0} / ${dailyTarget} páginas`);
+            set('goalMonthlyProgress', `${data.monthPages || 0} / ${monthlyTarget} páginas`);
+            const dailyBar = document.getElementById('dailyGoalBar'); if (dailyBar) dailyBar.style.width = `${Math.min(100, (data.todayPages || 0) / dailyTarget * 100)}%`;
+            const monthlyBar = document.getElementById('monthlyGoalBar'); if (monthlyBar) monthlyBar.style.width = `${Math.min(100, (data.monthPages || 0) / monthlyTarget * 100)}%`;
             ['annualBooksTarget','dailyPagesTarget','monthlyPagesTarget'].forEach((id, i) => { const el = document.getElementById(id); const value = [goal.annualBooksTarget,goal.dailyPagesTarget,goal.monthlyPagesTarget][i]; if (el && value) el.value = value; });
             const completed = this.books.filter(b => b.status === 'Concluído').length;
             set('statCompleted', completed);
@@ -502,27 +511,29 @@ const Biblioteca = {
         const pages = Number(document.getElementById('activityPages').value);
         const bookId = document.getElementById('activityBookId').value || null;
         const now = new Date(); const activityDate = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-        try { await Api.post('/reading/activity', { pagesRead: pages, bookId, activityDate }); this.closeReadingModal(); event.target.reset(); await this.loadBooks(); await this.loadReadingDashboard(); alert('Leitura registrada! Continue assim.'); }
-        catch (error) { alert(error.message); }
+        try { await Api.post('/reading/activity', { pagesRead: pages, bookId, activityDate }); this.closeReadingModal(); event.target.reset(); await this.loadBooks(); await this.loadReadingDashboard(); this.toast('Leitura registrada! Continue assim.'); }
+        catch (error) { this.toast(error.message,'error'); }
     },
     async saveGoals() {
-        const body = { annualBooksTarget: Number(document.getElementById('annualBooksTarget').value), dailyPagesTarget: Number(document.getElementById('dailyPagesTarget').value), monthlyPagesTarget: Number(document.getElementById('monthlyPagesTarget').value) };
-        try { await Api.put('/reading/goals', body); await this.loadReadingDashboard(); alert('Metas salvas com sucesso!'); } catch (error) { alert(error.message); }
+        const fields = ['annualBooksTarget','dailyPagesTarget','monthlyPagesTarget'];
+        const values = fields.map(id => Number(document.getElementById(id)?.value));
+        if (values.some(value => !Number.isInteger(value) || value <= 0)) { this.toast('Preencha todas as metas com números inteiros maiores que zero.','error'); return; }
+        const body = { annualBooksTarget: values[0], dailyPagesTarget: values[1], monthlyPagesTarget: values[2] };
+        const button = document.getElementById('saveGoalsButton');
+        try { button.disabled = true; button.textContent = 'Salvando...'; await Api.put('/reading/goals', body); await this.loadReadingDashboard(); this.toast('Metas atualizadas! Seu progresso já foi recalculado.'); } catch (error) { this.toast(error.message || 'Não foi possível salvar suas metas.','error'); } finally { button.disabled = false; button.textContent = 'Salvar metas'; }
     },
     money(value) { return Number(value || 0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); },
     renderCollection() {
         const priced = this.books.filter(b => b.price !== null && b.price !== undefined && b.price !== '');
         const total = priced.reduce((sum,b) => sum + Number(b.price),0);
         const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
-        set('collectionTotal',this.money(total)); set('collectionPriced',priced.length); set('collectionAverage',this.money(priced.length ? total/priced.length : 0));
+        set('collectionTotal',this.money(total)); set('collectionPriced',priced.length);
         const host=document.getElementById('collectionList'); if(!host)return;
         host.innerHTML=this.books.map(b=>`<article class="collection-row" data-book-id="${this.escapeHtml(b.id)}"><div class="collection-book">${b.coverUrl?`<img src="${this.escapeHtml(b.coverUrl)}" alt="">`:'<span>📚</span>'}<div><strong>${this.escapeHtml(b.title)}</strong><small>${this.escapeHtml(b.author)}</small></div></div><strong>${b.price==null?'Não informado':this.money(b.price)}</strong><button class="secondary-button" data-price-book="${this.escapeHtml(b.id)}">${b.price==null?'Adicionar preço':'Alterar preço'}</button></article>`).join('') || '<p class="empty-state">Sua coleção ainda está vazia.</p>';
     },
     async changeBookPrice(id) {
         const b=this.books.find(x=>String(x.id)===String(id)); if(!b)return;
-        const raw=prompt(`Preço de "${b.title}" em reais (deixe vazio para remover):`,b.price ?? ''); if(raw===null)return;
-        const price=raw.trim()===''?null:Number(raw.replace(',','.')); if(price!==null&&(!Number.isFinite(price)||price<0)){alert('Informe um preço válido.');return;}
-        await this.updateBook(b,{price}); this.renderCollection();
+        this.openAppModal({title:'Preço do livro', message:`Informe o valor de “${b.title}”. Deixe vazio para remover o preço.`, fields:[{id:'modalBookPrice',label:'Preço em reais',type:'number',step:'0.01',min:'0',value:b.price ?? ''}], confirmText:'Salvar preço', onConfirm:async()=>{const raw=document.getElementById('modalBookPrice').value.trim();const price=raw===''?null:Number(raw.replace(',','.'));if(price!==null&&(!Number.isFinite(price)||price<0)){this.toast('Informe um preço válido.','error');return false;}await this.updateBook(b,{price});this.renderCollection();return true;}});
     },
     renderSpecialList(hostId, predicate) {
         const host=document.getElementById(hostId); if(!host)return; const items=this.books.filter(predicate);
@@ -530,8 +541,8 @@ const Biblioteca = {
     },
     async updateBook(book, changes) {
         const payload={title:book.title,author:book.author,description:book.description,coverUrl:book.coverUrl,genre:book.genre,status:book.status,rating:book.rating,totalPages:book.totalPages,currentPage:book.currentPage,startedAt:book.startedAt,finishedAt:book.finishedAt,price:book.price,isFavorite:book.isFavorite,isWishlist:book.isWishlist,...changes};
-        try { await Api.put(`/books/${book.id}`,payload); Object.assign(book,changes); this.renderSpecialList('wishlistList',b=>b.isWishlist); this.renderSpecialList('favoritesList',b=>b.isFavorite); }
-        catch(error){alert(error.message);}
+        try { await Api.put(`/books/${book.id}`,payload); Object.assign(book,changes); this.renderSpecialList('wishlistList',b=>b.isWishlist); this.renderSpecialList('favoritesList',b=>b.isFavorite); this.renderCollection(); }
+        catch(error){this.toast(error.message,'error');}
     },
     async toggleBookFlag(flag) {
         const b=this.books.find(x=>String(x.id)===String(this.selectedBookId)); if(!b)return;
@@ -539,10 +550,52 @@ const Biblioteca = {
         const button=document.getElementById(flag==='IsFavorite'?'toggleFavoriteFromDetail':'toggleWishlistFromDetail'); if(button)button.textContent=b[key]?(flag==='IsFavorite'?'★ Favorito':'♥ Na lista de desejos'):(flag==='IsFavorite'?'☆ Favoritar':'♡ Lista de desejos');
     },
     async deleteSelectedBook() {
-        const b=this.books.find(x=>String(x.id)===String(this.selectedBookId)); if(!b||!confirm(`Excluir "${b.title}" da biblioteca?`))return;
-        try { await Api.delete(`/books/${b.id}`); this.closeBookDetails(); await this.loadBooks(); } catch(error){alert(error.message);}
+        const b=this.books.find(x=>String(x.id)===String(this.selectedBookId)); if(!b)return;
+        this.openAppModal({title:'Excluir livro?',message:`Tem certeza de que deseja remover “${b.title}” da sua biblioteca? Esta ação não poderá ser desfeita.`,confirmText:'Excluir livro',danger:true,onConfirm:async()=>{try{await Api.delete(`/books/${b.id}`);this.closeBookDetails();await this.loadBooks();return true;}catch(error){this.toast(error.message,'error');return false;}}});
     },
 
+    toast(message, type='success') {
+        const el=document.getElementById('appToast'); if(!el)return;
+        el.textContent=message; el.dataset.type=type; el.classList.add('show');
+        clearTimeout(this.toastTimer); this.toastTimer=setTimeout(()=>el.classList.remove('show'),3200);
+    },
+    openAppModal({title='BookShelf',message='',fields=[],confirmText='Confirmar',cancelText='Cancelar',danger=false,onConfirm=null}) {
+        const modal=document.getElementById('appModal'); if(!modal)return;
+        document.getElementById('appModalTitle').textContent=title;
+        document.getElementById('appModalMessage').textContent=message;
+        const host=document.getElementById('appModalFields');
+        host.innerHTML=fields.map(f=>`<label class="app-modal-field" for="${this.escapeHtml(f.id)}">${this.escapeHtml(f.label)}<input id="${this.escapeHtml(f.id)}" type="${this.escapeHtml(f.type||'text')}" value="${this.escapeHtml(f.value??'')}" ${f.min!==undefined?`min="${f.min}"`:''} ${f.max!==undefined?`max="${f.max}"`:''} ${f.step?`step="${f.step}"`:''} placeholder="${this.escapeHtml(f.placeholder||'')}"></label>`).join('');
+        const actions=document.getElementById('appModalActions'); actions.innerHTML='';
+        const cancel=document.createElement('button');cancel.className='secondary-button';cancel.textContent=cancelText;cancel.onclick=()=>this.closeAppModal();
+        const confirm=document.createElement('button');confirm.className=`primary-button${danger?' danger-button':''}`;confirm.textContent=confirmText;
+        confirm.onclick=async()=>{confirm.disabled=true;try{const result=onConfirm?await onConfirm():true;if(result!==false)this.closeAppModal();}catch(error){this.toast(error.message||'Não foi possível concluir.','error');}finally{confirm.disabled=false;}};
+        actions.append(cancel,confirm);modal.classList.add('open');modal.setAttribute('aria-hidden','false');setTimeout(()=>host.querySelector('input')?.focus(),40);
+    },
+    closeAppModal(){const modal=document.getElementById('appModal');if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}},
+    async searchCatalog(query){
+        const panel=document.getElementById('catalogSearchResults');if(!panel)return;
+        if(this.catalogSearchController)this.catalogSearchController.abort();
+        const controller=new AbortController();this.catalogSearchController=controller;
+        panel.hidden=false;panel.innerHTML='<div class="catalog-search-loading">Pesquisando no catálogo…</div>';
+        try{
+            const result=await Api.get(`/books/search?query=${encodeURIComponent(query)}&maxResults=10`);
+            if(controller.signal.aborted)return;
+            const items=result?.items||[];
+            if(!items.length){panel.innerHTML='<div class="catalog-search-loading">Nenhum livro encontrado. Tente outro título ou autor.</div>';return;}
+            panel.innerHTML=items.map((book,i)=>`<article class="catalog-result"><img src="${this.escapeHtml(book.coverUrl||'')}" alt="" onerror="this.style.visibility='hidden'"><div class="catalog-result-info"><strong>${this.escapeHtml(book.title)}</strong><small>${this.escapeHtml(book.author||'Autor desconhecido')} ${book.year?`· ${book.year}`:''}</small><span class="catalog-rating" id="catalogRating${i}">Consultando avaliações…</span></div><button type="button" class="catalog-review-button" data-catalog-review="${i}">Ver resenhas</button></article>`).join('');
+            items.forEach((book,i)=>this.loadCatalogReviews(book,i));
+            panel.querySelectorAll('[data-catalog-review]').forEach(btn=>btn.addEventListener('click',()=>{const book=items[Number(btn.dataset.catalogReview)];this.showCatalogReviews(book);}));
+        }catch(error){if(!controller.signal.aborted)panel.innerHTML=`<div class="catalog-search-loading">${this.escapeHtml(error.message||'Não foi possível pesquisar agora.')}</div>`;}
+    },
+    async loadCatalogReviews(book,index){
+        const el=document.getElementById(`catalogRating${index}`);if(!el)return;
+        try{const data=await Api.get(`/reviews/catalog?title=${encodeURIComponent(book.title)}&author=${encodeURIComponent(book.author||'')}`);el.textContent=data.count?`★ ${Number(data.averageRating).toFixed(1)} / 5 · ${data.count} avaliação(ões)`:'Ainda sem avaliações no BookShelf';}
+        catch{el.textContent='Avaliações da comunidade indisponíveis';}
+    },
+    async showCatalogReviews(book){
+        try{const data=await Api.get(`/reviews/catalog?title=${encodeURIComponent(book.title)}&author=${encodeURIComponent(book.author||'')}`);const reviews=data.reviews||[];this.openAppModal({title:`Resenhas: ${book.title}`,message:data.count?`Média da comunidade: ${Number(data.averageRating).toFixed(1)} de 5 estrelas (${data.count} avaliações).`:'Este livro ainda não possui resenhas no BookShelf.',fields:[]});const host=document.getElementById('appModalFields');host.innerHTML=reviews.length?reviews.map(r=>`<article class="catalog-review"><strong>${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</strong><p>${this.escapeHtml(r.comment||'Avaliação sem comentário.')}</p><small>${new Date(r.createdAt).toLocaleDateString('pt-BR')}</small></article>`).join(''):'<p class="catalog-no-reviews">Quando leitores avaliarem este livro, as resenhas aparecerão aqui.</p>';}
+        catch(error){this.toast(error.message||'Não foi possível carregar as resenhas.','error');}
+    },
     escapeHtml(value) {
         return String(value ?? '')
             .replaceAll('&', '&amp;')
@@ -553,4 +606,4 @@ const Biblioteca = {
     }
 };
 
-document.addEventListener('DOMContentLoaded', () => Biblioteca.init());
+document.addEventListener('DOMContentLoaded', () => { Biblioteca.init(); if(window.lucide) window.lucide.createIcons(); });

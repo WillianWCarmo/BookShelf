@@ -1,69 +1,34 @@
-## 12. Comandos para iniciar o projeto
+BOOKSHELF — COMO INICIAR NO WINDOWS / GIT BASH
 
-Ao finalizar a implementação, informe os comandos corretos para iniciar o BookShelf no meu ambiente Windows usando Git Bash.
+1) Backend (Terminal 1)
 
-A estrutura do projeto é:
-
-```text
-BookShelf/
-├── backend/
-│   └── BookShelf.Api/
-└── frontend/
-    ├── index.html
-    ├── pages/
-    ├── css/
-    └── js/
-```
-
-### Iniciar o backend
-
-No primeiro terminal Git Bash:
-
-```bash
 cd ~/OneDrive/Área\ de\ Trabalho/BookShelf/backend
-dotnet run --project BookShelf.Api
-```
+dotnet run --project BookShelf.Api --launch-profile http
 
-A API deve iniciar em:
+A API local deve ficar disponível em http://localhost:5069.
 
-```text
-http://localhost:5069
-```
+2) Frontend (Terminal 2)
 
-### Iniciar o frontend
-
-No segundo terminal Git Bash:
-
-```bash
 cd ~/OneDrive/Área\ de\ Trabalho/BookShelf/frontend
 py -m http.server 5500
-```
 
-Acessar no navegador:
+Abra http://127.0.0.1:5500
 
-```text
-http://127.0.0.1:5500
-```
+3) Banco local
 
-### Banco de dados
+Confirme que o PostgreSQL está iniciado e que os .NET User Secrets do projeto
+BookShelf.Api estão configurados para o banco local e para a chave JWT.
 
-Verifique se o PostgreSQL está iniciado e se o banco `bookshelf_db` está disponível.
+O backend aplica migrations pendentes automaticamente na inicialização.
+A migration nova adiciona preço/favoritos/lista de desejos aos livros e cria
+as tabelas de atividades diárias e metas. Faça backup antes de publicar em produção.
 
-A conexão deve utilizar os .NET User Secrets já configurados:
+4) Publicação
 
-```text
-ConnectionStrings:DefaultConnection
-Jwt:Key
-```
+- Faça backup do PostgreSQL do Render.
+- Envie as alterações ao GitHub.
+- Aguarde o deploy do Render e confira os logs da migration.
+- Aguarde o deploy da Vercel.
 
-Não coloque senhas diretamente nos comandos ou arquivos do projeto.
-
-Se forem necessárias migrations, informe os comandos adequados 
-para aplicá-las antes de iniciar a API.
-
-### Resultado esperado
-
-O backend deve permanecer rodando no primeiro terminal e o frontend no segundo.
-
-O frontend deve conseguir consumir a API local na porta 5069, 
-respeitando a configuração de CORS existente.
+O cliente escolhe a API local automaticamente quando aberto em localhost;
+no domínio publicado, usa a API do Render.

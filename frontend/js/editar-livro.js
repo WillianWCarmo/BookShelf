@@ -4,12 +4,15 @@ const EditarLivro = {
     selectedRating: 0,
     debounceTimer: null,
     catalogItems: [],
+    originalStatus: null,
 
     init() {
         Auth.requireAuth();
 
         const params = new URLSearchParams(window.location.search);
         this.bookId = params.get('id');
+        document.getElementById('skipReviewButton')?.addEventListener('click', () => this.closeCompletionReview());
+        document.getElementById('completionReviewModal')?.addEventListener('click', event => { if (event.target.id === 'completionReviewModal') this.closeCompletionReview(); });
 
         if (!this.bookId) {
             this.showError('Identificação do livro não encontrada.');
@@ -267,8 +270,7 @@ const EditarLivro = {
             document.getElementById('coverUrl').value = book.coverUrl || '';
             document.getElementById('description').value = book.description || '';
             document.getElementById('status').value = book.status || 'Quero ler';
-            document.getElementById('rating').value =
-                book.rating == null ? '' : String(book.rating);
+            this.originalStatus = book.status || 'Quero ler';
             if (document.getElementById('price')) document.getElementById('price').value = book.price ?? '';
 
             const totalPagesEl = document.getElementById('totalPages');
@@ -281,8 +283,7 @@ const EditarLivro = {
             document.getElementById('loadingBook').hidden = true;
             document.getElementById('editBookForm').hidden = false;
 
-            document.getElementById('reviewSection').hidden = false;
-            await this.loadReview();
+            document.getElementById('reviewSection').hidden = true;
 
         } catch (error) {
             document.getElementById('loadingBook').hidden = true;
@@ -338,7 +339,6 @@ const EditarLivro = {
         event.preventDefault();
         this.hideMessages();
 
-        const ratingValue = document.getElementById('rating').value;
 
         const book = {
             title: document.getElementById('title').value.trim(),
@@ -347,7 +347,6 @@ const EditarLivro = {
             coverUrl: document.getElementById('coverUrl').value.trim() || null,
             description: document.getElementById('description').value.trim() || null,
             status: document.getElementById('status').value,
-            rating: ratingValue ? Number(ratingValue) : null,
             price: document.getElementById('price')?.value ? Number(document.getElementById('price').value.replace(',', '.')) : null,
             totalPages: document.getElementById('totalPages')?.value
                 ? Number(document.getElementById('totalPages').value)
@@ -369,13 +368,19 @@ const EditarLivro = {
         try {
             await Api.put(`/books/${encodeURIComponent(this.bookId)}`, book);
 
+            if (this.originalStatus !== 'Concluído' && book.status === 'Concluído') {
+                this.originalStatus = 'Concluído';
+                document.getElementById('completionReviewModal')?.classList.add('open');
+                document.getElementById('completionReviewModal')?.setAttribute('aria-hidden', 'false');
+                document.getElementById('reviewSection').hidden = false;
+                await this.loadReview();
+                return;
+            }
+
             const success = document.getElementById('editSuccess');
             success.textContent = 'Livro atualizado com sucesso!';
             success.classList.add('visible');
-
-            setTimeout(() => {
-                window.location.href = 'biblioteca.html';
-            }, 1000);
+            setTimeout(() => { window.location.href = 'biblioteca.html'; }, 900);
 
         } catch (error) {
             this.showError(error.message);
@@ -386,10 +391,22 @@ const EditarLivro = {
         }
     },
 
+    confirmDialog(title, message) {
+        return new Promise(resolve => {
+            let modal = document.getElementById('editConfirmModal');
+            if (!modal) {
+                modal = document.createElement('div'); modal.id = 'editConfirmModal'; modal.className = 'app-modal-backdrop';
+                modal.innerHTML = `<section class="app-modal" role="dialog" aria-modal="true"><div class="app-modal-icon">!</div><h2 class="confirm-title"></h2><p class="confirm-message"></p><div class="app-modal-actions"><button type="button" class="secondary-button confirm-cancel">Cancelar</button><button type="button" class="primary-button danger-button confirm-ok">Confirmar</button></div></section>`;
+                document.body.appendChild(modal);
+            }
+            modal.querySelector('.confirm-title').textContent = title; modal.querySelector('.confirm-message').textContent = message; modal.classList.add('open');
+            const finish = value => { modal.classList.remove('open'); modal.querySelector('.confirm-cancel').onclick = null; modal.querySelector('.confirm-ok').onclick = null; resolve(value); };
+            modal.querySelector('.confirm-cancel').onclick = () => finish(false); modal.querySelector('.confirm-ok').onclick = () => finish(true);
+        });
+    },
+
     async delete() {
-        const confirmed = confirm(
-            'Tem certeza de que deseja excluir este livro? Essa ação não poderá ser desfeita.'
-        );
+        const confirmed = await this.confirmDialog('Excluir livro?', 'Tem certeza de que deseja excluir este livro? Essa ação não poderá ser desfeita.');
 
         if (!confirmed) return;
 
@@ -432,8 +449,9 @@ const EditarLivro = {
                     rating,
                     comment: comment || null
                 });
-                this.showReviewMessage('success', 'Avaliação atualizada com sucesso.');
+                this.showReviewMessage('success', 'Resenha salva!');
                 button.textContent = 'Atualizar avaliação';
+                setTimeout(() => this.closeCompletionReview(), 900);
             } else {
                 const created = await Api.post('/reviews', {
                     bookId: this.bookId,
@@ -444,7 +462,8 @@ const EditarLivro = {
                 this.reviewId = created.id;
                 document.getElementById('deleteReviewButton').hidden = false;
                 button.textContent = 'Atualizar avaliação';
-                this.showReviewMessage('success', 'Avaliação salva com sucesso.');
+                this.showReviewMessage('success', 'Resenha salva!');
+                setTimeout(() => this.closeCompletionReview(), 900);
             }
 
         } catch (error) {
@@ -456,12 +475,16 @@ const EditarLivro = {
         }
     },
 
+    closeCompletionReview() {
+        document.getElementById('completionReviewModal')?.classList.remove('open');
+        document.getElementById('completionReviewModal')?.setAttribute('aria-hidden', 'true');
+        window.location.href = 'biblioteca.html';
+    },
+
     async deleteReview() {
         if (!this.reviewId) return;
 
-        const confirmed = confirm(
-            'Tem certeza de que deseja excluir esta avaliação?'
-        );
+        const confirmed = await this.confirmDialog('Excluir resenha?', 'Tem certeza de que deseja excluir esta avaliação?');
 
         if (!confirmed) return;
 

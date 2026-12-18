@@ -31,6 +31,33 @@ public class ReviewsController : ControllerBase
         return parsedUserId;
     }
 
+    // Consulta pública de avaliações agregadas para resultados do catálogo externo.
+    [AllowAnonymous]
+    [HttpGet("catalog")]
+    public async Task<IActionResult> GetCatalogReviews([FromQuery] string title, [FromQuery] string? author)
+    {
+        if (string.IsNullOrWhiteSpace(title) || title.Trim().Length < 2)
+            return BadRequest(new { message = "Informe o título do livro." });
+
+        var normalizedTitle = title.Trim().ToLower();
+        var normalizedAuthor = (author ?? string.Empty).Trim().ToLower();
+
+        var reviews = await _context.Reviews
+            .AsNoTracking()
+            .Where(r => r.Book.Title.ToLower() == normalizedTitle &&
+                        (normalizedAuthor == string.Empty || r.Book.Author.ToLower() == normalizedAuthor))
+            .OrderByDescending(r => r.CreatedAt)
+            .Select(r => new { r.Rating, r.Comment, r.CreatedAt })
+            .ToListAsync();
+
+        return Ok(new
+        {
+            count = reviews.Count,
+            averageRating = reviews.Count == 0 ? 0 : Math.Round(reviews.Average(r => r.Rating), 1),
+            reviews
+        });
+    }
+
     // Listar avaliações de um livro da própria biblioteca
     [HttpGet("book/{bookId:guid}")]
     public async Task<IActionResult> GetByBook(Guid bookId)

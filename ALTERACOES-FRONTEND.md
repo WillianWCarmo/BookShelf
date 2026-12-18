@@ -14,3 +14,11 @@ Esta etapa é uma atualização de frontend. Sequência diária, metas persisten
 
 ## Publicação
 Revise localmente antes de publicar. Se estiver tudo correto, envie as alterações ao GitHub e aguarde o deploy automático da Vercel. Nenhuma migration ou alteração no banco de produção foi feita nesta etapa.
+
+## Ajustes adicionais — pesquisa, tema e interface
+- Corrigido o contraste do modo escuro em cartões, textos, formulários, filtros, menus e modais.
+- A busca global do topo consulta o catálogo Open Library por meio da API e apresenta avaliações/resenhas comunitárias quando existirem no BookShelf.
+- O dashboard não exibe mais a grade da biblioteca pessoal; ela fica restrita à aba Minha Biblioteca.
+- Ícones da navegação atualizados para Lucide.
+- Caixas nativas de preço, exclusão e feedback substituídas por modais/toasts estilizados.
+- Criado endpoint público somente de leitura para agregar avaliações por título e autor: GET /api/reviews/catalog.
