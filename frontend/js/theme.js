@@ -1,55 +1,79 @@
-
-// ========================================
-// BOOKSHELF - GERENCIAMENTO DE TEMAS
-// ========================================
-
 const ThemeManager = {
-    init() {
-        const savedTheme = localStorage.getItem('bookshelf-theme');
-        const preferredTheme = window.matchMedia(
-            '(prefers-color-scheme: dark)'
-        ).matches ? 'dark' : 'light';
+    STORAGE_KEY: 'bookshelf-theme',
 
-        this.setTheme(savedTheme || preferredTheme);
+    init() {
+        const saved = localStorage.getItem(this.STORAGE_KEY);
+        const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+
+        this.setTheme(saved || preferred, false);
         this.bindToggle();
-        if (window.lucide) window.lucide.createIcons();
+        this.refreshIcons();
     },
 
-    setTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
+    setTheme(theme, persist = true) {
+        const next = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        document.documentElement.style.colorScheme = next;
 
-        localStorage.setItem('bookshelf-theme', theme);
+        if (persist) {
+            localStorage.setItem(this.STORAGE_KEY, next);
+        }
 
         const button = document.getElementById('themeToggle');
-
         if (button) {
-            button.innerHTML = `<i data-lucide="${theme === 'dark' ? 'sun' : 'moon'}"></i>`;
-            if (window.lucide) window.lucide.createIcons();
+            const isDark = next === 'dark';
             button.setAttribute(
                 'aria-label',
-                theme === 'dark'
-                    ? 'Ativar modo claro'
-                    : 'Ativar modo escuro'
+                isDark ? 'Ativar modo claro' : 'Ativar modo escuro'
             );
+
+            // Mantém ícone lucide ou texto simples
+            if (button.querySelector('[data-lucide]') || button.querySelector('svg')) {
+                button.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" class="sidebar-icon"></i><span>Modo ${isDark ? 'claro' : 'escuro'}</span>`;
+            } else if (!button.textContent.trim() || button.textContent.includes('tema') || button.textContent.includes('Modo') || button.textContent.includes('Alterar')) {
+                const iconSpan = button.querySelector('.sidebar-icon');
+                if (iconSpan && !iconSpan.querySelector('svg') && !iconSpan.hasAttribute('data-lucide')) {
+                    iconSpan.textContent = isDark ? '☀' : '☾';
+                }
+            }
         }
+
+        this.refreshIcons();
     },
 
     toggle() {
-        const currentTheme =
-            document.documentElement.getAttribute('data-theme');
-
-        this.setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        const current = document.documentElement.getAttribute('data-theme');
+        this.setTheme(current === 'dark' ? 'light' : 'dark');
     },
 
     bindToggle() {
         const button = document.getElementById('themeToggle');
+        if (!button || button.dataset.themeBound === '1') return;
+        button.dataset.themeBound = '1';
+        button.addEventListener('click', (event) => {
+            event.preventDefault();
+            this.toggle();
+        });
+    },
 
-        if (button) {
-            button.addEventListener('click', () => this.toggle());
+    refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
         }
     }
 };
 
-document.addEventListener('DOMContentLoaded', () => {
-    ThemeManager.init();
-});
+// Aplica tema o quanto antes para reduzir flash
+(function earlyTheme() {
+    try {
+        const saved = localStorage.getItem('bookshelf-theme');
+        const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const theme = saved || preferred;
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.colorScheme = theme;
+    } catch (_) { /* ignore */ }
+})();
+
+document.addEventListener('DOMContentLoaded', () => ThemeManager.init());

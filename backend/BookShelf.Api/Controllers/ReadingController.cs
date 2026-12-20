@@ -17,14 +17,20 @@ public class ReadingController : ControllerBase
     private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [HttpGet("dashboard")]
-    public async Task<IActionResult> Dashboard()
+    public async Task<IActionResult> Dashboard([FromQuery] DateOnly? localDate)
     {
         var uid = UserId;
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        // A interface envia a data local do leitor para evitar a virada antecipada do dia por UTC.
+        var today = localDate ?? DateOnly.FromDateTime(DateTime.UtcNow);
         var activities = await _db.ReadingActivities.AsNoTracking()
             .Where(a => a.UserId == uid && a.ActivityDate >= today.AddDays(-400))
             .OrderByDescending(a => a.ActivityDate).ThenByDescending(a => a.CreatedAt).ToListAsync();
-        var dates = activities.Select(a => a.ActivityDate).ToHashSet();
+        // A melhor sequência considera todo o histórico, não apenas os últimos 400 dias.
+        var dates = (await _db.ReadingActivities.AsNoTracking()
+            .Where(a => a.UserId == uid)
+            .Select(a => a.ActivityDate)
+            .Distinct()
+            .ToListAsync()).ToHashSet();
         var cursor = dates.Contains(today) ? today : today.AddDays(-1);
         var streak = 0;
         while (dates.Contains(cursor)) { streak++; cursor = cursor.AddDays(-1); }

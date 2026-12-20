@@ -1,41 +1,101 @@
-
 /* ========================================
-   BOOKSHELF - TEMAS
+   BOOKSHELF - TOKENS DE TEMA
 ======================================== */
 
 :root {
     color-scheme: light;
 
-    --primary: #7C3AED;
-    --primary-hover: #6D28D9;
-    --background: #FFFFFF;
-    --surface: #F8F8FA;
-    --surface-hover: #F1F0F5;
-    --text: #202027;
-    --text-secondary: #777783;
-    --border: #E8E7ED;
-    --input-background: #FFFFFF;
-    --shadow: 0 10px 35px rgba(30, 20, 50, 0.06);
+    --primary: #7c3aed;
+    --primary-hover: #6d28d9;
+    --primary-soft: rgba(124, 58, 237, 0.12);
+
+    --background: #f7f4ec;
+    --surface: #fffefa;
+    --surface-hover: #f3eee4;
+    --input-background: #ffffff;
+
+    --text: #252321;
+    --text-secondary: #77716b;
+
+    --border: #e5ddd0;
+    --shadow: 0 12px 34px rgba(65, 48, 35, 0.07);
+
+    --accent-warm: #fff0df;
+    --accent-warm-border: #f0d0ae;
+    --accent-warm-text: #8e5d2b;
+
+    --danger: #dc2626;
+    --success: #16a34a;
 }
 
 [data-theme="dark"] {
     color-scheme: dark;
 
-    --primary: #A78BFA;
-    --primary-hover: #8B5CF6;
-    --background: #141318;
-    --surface: #1D1B24;
+    --primary: #a78bfa;
+    --primary-hover: #8b5cf6;
+    --primary-soft: rgba(167, 139, 250, 0.16);
+
+    --background: #121018;
+    --surface: #1c1a24;
     --surface-hover: #282530;
-    --text: #F5F3FA;
-    --text-secondary: #A5A1B0;
-    --border: #34313E;
-    --input-background: #1D1B24;
-    --shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+    --input-background: #23212c;
+
+    --text: #f5f3fa;
+    --text-secondary: #a5a1b0;
+
+    --border: #34313e;
+    --shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+
+    --accent-warm: rgba(245, 158, 11, 0.12);
+    --accent-warm-border: rgba(245, 158, 11, 0.28);
+    --accent-warm-text: #fbbf24;
+
+    --danger: #f87171;
+    --success: #4ade80;
 }
 
-* {
-    transition:
-        background-color 0.25s ease,
-        color 0.25s ease,
-        border-color 0.25s ease;
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: var(--background);
+    color: var(--text);
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+video {
+    max-width: 100%;
+    height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
 }

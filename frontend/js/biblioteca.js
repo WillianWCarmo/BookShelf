@@ -18,7 +18,6 @@ const Biblioteca = {
         this.loadUser();
         this.loadBooks();
         this.loadStats();
-        this.loadReadingDashboard();
         this.bindNewFeatures();
     },
 
@@ -202,7 +201,8 @@ const Biblioteca = {
         if (!input || !panel || panel.hidden) return;
         const rect = input.getBoundingClientRect();
         panel.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - Math.min(560, window.innerWidth - 24) - 12))}px`;
-        panel.style.top = `${Math.min(rect.bottom + 8, window.innerHeight - 180)}px`;
+        const panelMaxHeight = Math.min(440, window.innerHeight - 24);
+        panel.style.top = `${Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - panelMaxHeight - 12))}px`;
         panel.style.width = `${Math.min(560, window.innerWidth - 24, Math.max(rect.width, 420))}px`;
     },
 
@@ -513,7 +513,8 @@ const Biblioteca = {
 
     async loadReadingDashboard() {
         try {
-            const data = await Api.get('/reading/dashboard');
+            const today = this.localDateKey(new Date());
+            const data = await Api.get(`/reading/dashboard?localDate=${today}`);
             this.readingData = data;
             const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
             set('streakPill', `🔥 ${data.currentStreak || 0} dias seguidos`);
@@ -609,7 +610,6 @@ const Biblioteca = {
         if (select) select.value = activity?.bookId || '';
         document.getElementById('activityPages').value = activity?.pagesRead ?? '';
         document.getElementById('activityDate').value = activity ? String(activity.date).slice(0,10) : (window.location.hash === '#diary' && this.selectedDiaryDate ? this.selectedDiaryDate : this.localDateKey(new Date()));
-        document.getElementById('activityDuration').value = activity?.durationMinutes ?? '';
         document.getElementById('activityNotes').value = activity?.notes || '';
         document.getElementById('readingModalTitle').textContent = activity ? 'Editar sessão' : 'Registrar leitura';
         document.getElementById('readingSubmitButton').textContent = activity ? 'Salvar alterações' : 'Registrar sessão';
@@ -717,11 +717,10 @@ const Biblioteca = {
             const items=result?.items||[];
             if(!items.length){panel.innerHTML='<div class="catalog-results-head"><strong>Resultados do catálogo</strong><button type="button" id="closeCatalogSearch" aria-label="Fechar pesquisa"><i data-lucide="x"></i></button></div><div class="catalog-search-loading">Nenhum livro encontrado. Tente outro título ou autor.</div>';this.bindCatalogClose();return;}
             panel.innerHTML='<div class="catalog-results-head"><strong>Resultados do catálogo</strong><button type="button" id="closeCatalogSearch" aria-label="Fechar pesquisa"><i data-lucide="x"></i></button></div>'+items.map((book,i)=>`<article class="catalog-result"><img src="${this.escapeHtml(book.coverUrl||'')}" alt="" onerror="this.style.visibility='hidden'"><div class="catalog-result-info"><strong>${this.escapeHtml(book.title)}</strong><small>${this.escapeHtml(book.author||'Autor desconhecido')} ${book.year?`· ${book.year}`:''}</small><span class="catalog-rating" id="catalogRating${i}">Consultando avaliações…</span></div><button type="button" class="catalog-review-button" data-catalog-review="${i}">Ver resenhas</button></article>`).join('');
-            this.bindCatalogClose();this.positionCatalogPanel();if(window.lucide)window.lucide.createIcons();this.bindCatalogClose();this.positionCatalogPanel();if(window.lucide)window.lucide.createIcons();items.forEach((book,i)=>this.loadCatalogReviews(book,i));
+            this.bindCatalogClose();this.positionCatalogPanel();if(window.lucide)window.lucide.createIcons();items.forEach((book,i)=>this.loadCatalogReviews(book,i));
             panel.querySelectorAll('[data-catalog-review]').forEach(btn=>btn.addEventListener('click',()=>{const book=items[Number(btn.dataset.catalogReview)];this.showCatalogReviews(book);}));
         }catch(error){if(!controller.signal.aborted)panel.innerHTML=`<div class="catalog-search-loading">${this.escapeHtml(error.message||'Não foi possível pesquisar agora.')}</div>`;}
     },
-    bindCatalogClose(){document.getElementById('closeCatalogSearch')?.addEventListener('click',()=>this.closeCatalogSearch());},
     bindCatalogClose(){document.getElementById('closeCatalogSearch')?.addEventListener('click',()=>this.closeCatalogSearch());},
     async loadCatalogReviews(book,index){
         const el=document.getElementById(`catalogRating${index}`);if(!el)return;

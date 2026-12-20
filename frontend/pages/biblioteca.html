@@ -172,7 +172,47 @@
 
 </div>
 
-<div class="reading-modal-backdrop" id="readingModal" aria-hidden="true"><form class="reading-modal" id="readingForm"><button type="button" class="modal-close" id="closeReadingModal">×</button><h2 id="readingModalTitle">Registrar leitura</h2><p>Adicione os detalhes desta sessão.</p><label>Livro (opcional)<select id="activityBookId"><option value="">Leitura geral</option></select></label><label>Páginas lidas<input id="activityPages" type="number" min="1" max="5000" required placeholder="Ex.: 25"></label><label>Data da leitura<input id="activityDate" type="date" required></label><label>Duração em minutos (opcional)<input id="activityDuration" type="number" min="1" max="1440" placeholder="Ex.: 35"></label><label>Observações (opcional)<textarea id="activityNotes" rows="3" maxlength="1000" placeholder="O que achou desta sessão?"></textarea></label><div class="book-detail-actions"><button type="button" class="secondary-button" id="cancelReading">Cancelar</button><button type="submit" class="primary-button" id="readingSubmitButton">Registrar sessão</button></div></form></div>
+<div class="reading-modal-backdrop" id="readingModal" aria-hidden="true">
+    <form class="reading-modal" id="readingForm">
+        <button type="button" class="modal-close" id="closeReadingModal">×</button>
+
+        <h2 id="readingModalTitle">Registrar leitura</h2>
+        <p>Adicione os detalhes desta sessão.</p>
+
+        <label>
+            Livro (opcional)
+            <select id="activityBookId">
+                <option value="">Leitura geral</option>
+            </select>
+        </label>
+
+        <label>
+            Páginas lidas
+            <input id="activityPages" type="number" min="1" max="5000"
+                required placeholder="Ex.: 25">
+        </label>
+
+        <label>
+            Data da leitura
+            <input id="activityDate" type="date" required>
+        </label>
+
+        <label>
+            Observações (opcional)
+            <textarea id="activityNotes" rows="3" maxlength="1000"
+                placeholder="O que achou desta sessão?"></textarea>
+        </label>
+
+        <div class="book-detail-actions">
+            <button type="button" class="secondary-button" id="cancelReading">
+                Cancelar
+            </button>
+            <button type="submit" class="primary-button" id="readingSubmitButton">
+                Registrar sessão
+            </button>
+        </div>
+    </form>
+</div>
 
 <div class="book-detail-backdrop" id="bookDetailBackdrop" aria-hidden="true">
   <section class="book-detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailBookTitle">
